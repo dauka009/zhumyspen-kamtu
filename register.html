@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="kk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тіркелу — ЖұмысТап</title>
+  <meta name="description" content="ЖұмысТап платформасына тіркелу — аты, email, құпиясөз." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 80px 24px;
+      position: relative; overflow: hidden;
+    }
+    .auth-page::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(108,99,255,.18) 0%, transparent 70%);
+    }
+    .auth-card {
+      position: relative;
+      background: #fff; border-radius: 24px;
+      padding: 44px 40px; width: 100%; max-width: 460px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.35);
+    }
+    .auth-logo { text-align: center; margin-bottom: 8px; }
+    .auth-logo-icon {
+      width: 60px; height: 60px; margin: 0 auto 12px;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      border-radius: 16px; display: grid; place-items: center;
+      font-size: 1.8rem; box-shadow: 0 8px 24px rgba(108,99,255,.4);
+    }
+    .auth-title { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: #0F172A; text-align: center; margin-bottom: 6px; }
+    .auth-sub { font-size: .9rem; color: #64748B; text-align: center; margin-bottom: 30px; }
+
+    .auth-form { display: flex; flex-direction: column; gap: 18px; }
+    .auth-field { display: flex; flex-direction: column; gap: 6px; }
+    .auth-field label { font-size: .85rem; font-weight: 600; color: #374151; }
+    .auth-input {
+      padding: 13px 16px; border-radius: 12px; border: 1.5px solid #E2E8F0;
+      font-size: .95rem; transition: var(--transition); background: #F8FAFC; color: #0F172A;
+    }
+    .auth-input:focus { border-color: #6C63FF; background: #fff; box-shadow: 0 0 0 3px rgba(108,99,255,.12); outline: none; }
+    .auth-input.field-error { border-color: #EF4444 !important; background: #FEF2F2 !important; }
+    .auth-input.field-ok    { border-color: #10B981 !important; background: #F0FDF4 !important; }
+
+    .field-error-msg {
+      font-size: .78rem; font-weight: 600; color: #EF4444;
+      display: none; padding: 4px 0;
+    }
+    .field-error-msg.show { display: block; }
+
+    .pass-wrapper { position: relative; }
+    .pass-wrapper .auth-input { width: 100%; padding-right: 46px; }
+    .pass-eye {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 4px; color: #64748B;
+    }
+    .pass-strength { margin-top: 6px; }
+    .strength-bar { height: 4px; border-radius: 4px; background: #E2E8F0; overflow: hidden; }
+    .strength-fill { height: 100%; width: 0; border-radius: 4px; transition: all .4s ease; }
+    .strength-label { font-size: .75rem; color: #64748B; margin-top: 4px; }
+
+    .auth-submit {
+      padding: 14px; border-radius: 50px; border: none; cursor: pointer;
+      font-family: var(--font-heading); font-weight: 700; font-size: 1rem;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5); color: #fff;
+      transition: var(--transition); margin-top: 6px;
+    }
+    .auth-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108,99,255,.45); }
+    .auth-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .auth-alert {
+      padding: 14px 18px; border-radius: 12px; font-size: .9rem; font-weight: 500;
+      display: none; margin-top: 4px;
+    }
+    .auth-alert.success { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; display: block; }
+    .auth-alert.error   { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; display: block; }
+
+    .auth-footer { text-align: center; margin-top: 20px; font-size: .88rem; color: #64748B; }
+    .auth-footer a { color: #6C63FF; font-weight: 600; }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    body.dark-theme .auth-card { background: #1E293B; }
+    body.dark-theme .auth-title { color: #F1F5F9; }
+    body.dark-theme .auth-field label { color: #CBD5E1; }
+    body.dark-theme .auth-input { background: #0F172A; border-color: #334155; color: #F1F5F9; }
+    body.dark-theme .auth-input:focus { background: #1E293B; border-color: #6C63FF; }
+    body.dark-theme .auth-footer { color: #94A3B8; }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER (minimal) -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">💼</div>
+        Жұмыс<span>Тап</span>
+      </a>
+      <nav id="main-nav">
+        <a href="index.html">Басты бет</a>
+        <a href="services.html">Вакансиялар</a>
+        <a href="blog.html">Блог</a>
+        <a href="contact.html">Байланыс</a>
+        <a href="login.html" id="nav-auth-link">Кіру</a>
+        <a href="register.html" class="nav-cta active">Тіркелу</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Тема ауыстыру">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Мәзір" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- TASK 7: ТІРКЕЛУ ФОРМАСЫ -->
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">💼</div>
+      </div>
+      <h1 class="auth-title">Тіркелу</h1>
+      <p class="auth-sub">Платформаға қошқы келдіңіз! Аккаунт жасаңыз.</p>
+
+      <form class="auth-form" id="register-form" novalidate>
+
+        <!-- Аты -->
+        <div class="auth-field">
+          <label for="reg-name">Атыңыз</label>
+          <input type="text" id="reg-name" class="auth-input" placeholder="Мысалы: Алия Бекова" autocomplete="name" />
+          <span class="field-error-msg" id="reg-name-err">Атыңызды толтырыңыз!</span>
+        </div>
+
+        <!-- Email -->
+        <div class="auth-field">
+          <label for="reg-email">Email мекенжайы</label>
+          <input type="email" id="reg-email" class="auth-input" placeholder="ali@example.com" autocomplete="email" />
+          <span class="field-error-msg" id="reg-email-err">Дұрыс email енгізіңіз!</span>
+        </div>
+
+        <!-- Пароль -->
+        <div class="auth-field">
+          <label for="reg-pass">Құпиясөз</label>
+          <div class="pass-wrapper">
+            <input type="password" id="reg-pass" class="auth-input" placeholder="Кемінде 6 символ" autocomplete="new-password" />
+            <button type="button" class="pass-eye" id="reg-pass-eye" aria-label="Құпиясөзді көрсету">👁</button>
+          </div>
+          <div class="pass-strength">
+            <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+            <div class="strength-label" id="strength-label">Күші: жоқ</div>
+          </div>
+          <span class="field-error-msg" id="reg-pass-err">Кемінде 6 символ болуы тиіс!</span>
+        </div>
+
+        <div class="auth-alert" id="reg-alert"></div>
+
+        <button type="submit" class="auth-submit" id="reg-submit-btn">🚀 Тіркелу</button>
+      </form>
+
+      <div class="auth-footer">
+        Аккаунтыңыз бар ма? <a href="login.html">Кіру →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="kk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЖұмысТап — Қазақстандағы №1 Жұмыс Табу Платформасы</title>
+  <meta name="description"
+    content="ЖұмысТап — Қазақстандағы үздік жұмыс табу платформасы. Мыңдаған вакансиялар, жетекші компаниялар, оңай іздеу." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!--HEADER-->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">💼</div>
+        Жұмыс<span>Тап</span>
+      </a>
+
+      <nav id="main-nav">
+        <a href="index.html" class="active">Басты бет</a>
+        <a href="about.html">Біз туралы</a>
+
+        <!-- Dropdown -->
+        <div class="dropdown">
+          <a href="services.html" class="dropdown-toggle">Вакансиялар</a>
+          <div class="dropdown-menu">
+            <a href="services.html">Барлық вакансиялар</a>
+            <a href="services.html#it">IT & Технология</a>
+            <a href="services.html#marketing">Маркетинг</a>
+            <a href="services.html#finance">Қаржы</a>
+            <a href="services.html#design">Дизайн</a>
+          </div>
+        </div>
+
+        <a href="crud.html">CRUD Панелі</a>
+        <a href="blog.html">Блог</a>
+        <a href="contact.html">Байланыс</a>
+        <a href="about.html">Біз туралы</a>
+        <a href="login.html" id="nav-auth-link">Кіру</a>
+        <a href="register.html" class="nav-cta">Тіркелу</a>
+      </nav>
+
+      <button class="theme-toggle" id="theme-toggle" aria-label="Тема ауыстыру">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Мәзір" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN-->
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-content">
+        <div class="hero-badge fade-up">
+          <span class="dot"></span>
+          12,000+ белсенді вакансия
+        </div>
+        <h1 class="fade-up-2">
+          Арман жұмысыңды<br />
+          <span class="highlight">ЖұмысТап</span>-тан тап
+        </h1>
+        <p class="fade-up-3">
+          Қазақстандағы ең ірі жұмыс табу платформасы. Мыңдаған компаниялар,<br />
+          жүз мыңдаған маман — барлығы бір жерде.
+        </p>
+
+        <form class="hero-search fade-up-3" id="hero-search">
+          <input type="text" id="search-input" placeholder="🔍  Мамандық, компания немесе кілт сөз..." />
+          <button type="submit">Іздеу</button>
+        </form>
+
+        <div class="hero-stats fade-up-3">
+          <div class="hero-stat">
+            <strong><span data-target="12000" data-suffix="+">12,000+</span></strong>
+            <span>Вакансия</span>
+          </div>
+          <div class="hero-stat">
+            <strong><span data-target="3500" data-suffix="+">3,500+</span></strong>
+            <span>Компания</span>
+          </div>
+          <div class="hero-stat">
+            <strong><span data-target="85000" data-suffix="+">85,000+</span></strong>
+            <span>Маман</span>
+          </div>
+          <div class="hero-stat">
+            <strong><span data-target="94" data-suffix="%">94%</span></strong>
+            <span>Сәтті орналасу</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ТАПСЫРМА 5: Live ticker — setInterval арқылы автоматты өзгеру -->
+    <div id="live-ticker" style="
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      padding: 12px 0; overflow: hidden; position: relative;
+    ">
+      <div style="display:flex; align-items:center; justify-content:center; gap:40px; flex-wrap:wrap; padding:0 24px;">
+        <div style="display:flex; align-items:center; gap:10px; color:#fff;">
+          <span style="width:8px;height:8px;background:#4ade80;border-radius:50%;animation:pulse-dot 1.5s infinite;"></span>
+          <span style="font-size:.85rem; font-weight:600;">Қазір онлайн:</span>
+          <strong id="online-count" style="font-size:1rem;">–</strong>
+        </div>
+        <div style="color:rgba(255,255,255,.7); font-size:.85rem;">|</div>
+        <div style="color:#fff; font-size:.85rem;" id="ticker-msg">⏳ Жүктелуде...</div>
+        <div style="color:rgba(255,255,255,.7); font-size:.85rem;">|</div>
+        <div style="color:#fff; font-size:.85rem;">
+          🕐 <span id="live-clock" style="font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURED JOBS -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">🔥 Ыстық вакансиялар</div>
+          <h2>Бүгінгі таңдаулы вакансиялар</h2>
+          <p>Жетекші компаниялардан жаңа жарияланған жұмыс орындары</p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+
+          <article class="job-card">
+            <div class="job-logo">🏦</div>
+            <div class="job-info">
+              <div class="job-title">Senior Frontend Developer</div>
+              <div class="job-company">Kaspi Bank • Алматы</div>
+              <div class="job-meta">
+                <span>🕐 Толық күн</span>
+                <span>📍 Бетпе-бет</span>
+                <span class="tag tag-green">Жаңа</span>
+                <span class="tag tag-blue">React / TypeScript</span>
+              </div>
+            </div>
+            <div class="salary">1,200,000 ₸/ай</div>
+          </article>
+
+          <article class="job-card">
+            <div class="job-logo">📱</div>
+            <div class="job-info">
+              <div class="job-title">Product Manager</div>
+              <div class="job-company">Kolesa Group • Алматы / Қашықтан</div>
+              <div class="job-meta">
+                <span>🕐 Толық күн</span>
+                <span>🌐 Гибридті</span>
+                <span class="tag tag-purple">Гибридті</span>
+              </div>
+            </div>
+            <div class="salary">900,000 ₸/ай</div>
+          </article>
+
+          <article class="job-card">
+            <div class="job-logo">🛒</div>
+            <div class="job-info">
+              <div class="job-title">UX/UI Designer</div>
+              <div class="job-company">Magnum Cash & Carry • Астана</div>
+              <div class="job-meta">
+                <span>⏳ Жартылай күн</span>
+                <span>📍 Бетпе-бет</span>
+                <span class="tag tag-orange">Маңызды</span>
+                <span class="tag tag-blue">Figma</span>
+              </div>
+            </div>
+            <div class="salary">650,000 ₸/ай</div>
+          </article>
+
+          <article class="job-card">
+            <div class="job-logo">✈️</div>
+            <div class="job-info">
+              <div class="job-title">Data Analyst</div>
+              <div class="job-company">Air Astana • Алматы</div>
+              <div class="job-meta">
+                <span>🕐 Толық күн</span>
+                <span>🌐 Қашықтан</span>
+                <span class="tag tag-green">Жаңа</span>
+                <span class="tag tag-blue">Python / SQL</span>
+              </div>
+            </div>
+            <div class="salary">850,000 ₸/ай</div>
+          </article>
+
+        </div>
+
+        <div style="text-align:center; margin-top:36px;">
+          <a href="services.html" class="btn btn-primary">Барлық вакансияларды көру →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ТАПСЫРМА 2: Жұмыс хабарламасына жазылу формасы -->
+    <section class="section" style="background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%); padding: 60px 0;">
+      <div class="container">
+        <div style="max-width:620px; margin:0 auto; text-align:center;">
+          <div class="section-label" style="background:rgba(108,99,255,.25); color:#A5B4FC;">📬 Тегін қызмет</div>
+          <h2 style="font-family:var(--font-heading); font-size:2rem; font-weight:800; color:#fff; margin:14px 0 10px;">Жаңа вакансиялардан хабардар болыңыз</h2>
+          <p style="color:rgba(255,255,255,.6); margin-bottom:32px;">Аптасына 2 рет — өзіңізге сәйкес вакансиялар тікелей email-ге. Enbek.kz, LinkedIn тәрізді жүйе.</p>
+
+          <!-- Тапсырма 2: Форма + JS валидациясы -->
+          <form id="alert-signup-form" novalidate style="
+            display:flex; flex-direction:column; gap:14px; max-width:480px; margin:0 auto;
+          ">
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <div style="flex:1; min-width:160px; display:flex; flex-direction:column; gap:6px;">
+                <input type="text" id="alert-name" placeholder="Атыңыз" style="
+                  padding:13px 18px; border-radius:12px; border:1.5px solid rgba(255,255,255,.15);
+                  background:rgba(255,255,255,.08); color:#fff; font-size:.95rem; font-family:inherit;
+                  transition:border-color .3s ease;
+                " />
+                <span id="alert-name-err" style="font-size:.78rem; color:#F87171; display:none;">Атыңызды енгізіңіз!</span>
+              </div>
+              <div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:6px;">
+                <input type="email" id="alert-email" placeholder="Email мекенжайы" style="
+                  padding:13px 18px; border-radius:12px; border:1.5px solid rgba(255,255,255,.15);
+                  background:rgba(255,255,255,.08); color:#fff; font-size:.95rem; font-family:inherit;
+                  transition:border-color .3s ease;
+                " />
+                <span id="alert-email-err" style="font-size:.78rem; color:#F87171; display:none;">Дұрыс email енгізіңіз!</span>
+              </div>
+            </div>
+            <div id="alert-success" style="
+              display:none; padding:14px 18px; border-radius:12px;
+              background:rgba(16,185,129,.2); border:1px solid rgba(16,185,129,.4);
+              color:#6EE7B7; font-size:.9rem; font-weight:600;
+            "></div>
+            <button type="submit" id="alert-submit-btn" style="
+              padding:14px 28px; border-radius:50px; border:none; cursor:pointer;
+              background:linear-gradient(135deg, #6C63FF, #4F46E5); color:#fff;
+              font-family:var(--font-heading); font-weight:700; font-size:1rem;
+              transition:all .3s ease;
+            ">🔔 Жазылу — тегін</button>
+          </form>
+          <p style="color:rgba(255,255,255,.35); font-size:.78rem; margin-top:14px;">Кез-келген уақытта жазылымды тоқтата аласыз. Спам жоқ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">Санаттар</div>
+          <h2>Сала бойынша жұмыс іздеу</h2>
+          <p>Өзіңізге сәйкес саланы таңдаңыз</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <div class="card-icon">💻</div>
+            <h3>IT & Бағдарламалау</h3>
+            <p>Frontend, Backend, DevOps, Data Science және мобильді қосымша әзірлеушілер үшін</p>
+            <br />
+            <span class="tag tag-purple">3,240 вакансия</span>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">📊</div>
+            <h3>Маркетинг & SMM</h3>
+            <p>Digital маркетинг, контент жасау, SEO, таргетолог мамандықтары</p>
+            <br />
+            <span class="tag tag-blue">1,890 вакансия</span>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">💰</div>
+            <h3>Қаржы & Банк</h3>
+            <p>Бухгалтер, қаржы аналитигі, аудитор, несие менеджері</p>
+            <br />
+            <span class="tag tag-green">2,100 вакансия</span>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🎨</div>
+            <h3>Дизайн & Шығармашылық</h3>
+            <p>Графикалық дизайнер, UX/UI, фотограф, видеограф</p>
+            <br />
+            <span class="tag tag-orange">980 вакансия</span>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">⚕️</div>
+            <h3>Медицина & Денсаулық</h3>
+            <p>Дәрігер, медбике, фармацевт, психолог мамандықтары</p>
+            <br />
+            <span class="tag tag-green">1,450 вакансия</span>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">📚</div>
+            <h3>Білім & Оқыту</h3>
+            <p>Мұғалім, тренер, оқытушы, курс авторы позициялары</p>
+            <br />
+            <span class="tag tag-blue">760 вакансия</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY US -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">Неге біз?</div>
+          <h2>ЖұмысТап-тың артықшылықтары</h2>
+          <p>Тысяча адам біздің платформаны таңдауының себебі</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <strong><span data-target="12000" data-suffix="+">12,000+</span></strong>
+            <span>Белсенді вакансия</span>
+          </div>
+          <div class="stat-box" style="background:linear-gradient(135deg,#F59E0B,#D97706);">
+            <strong><span data-target="3500" data-suffix="+">3,500+</span></strong>
+            <span>Серіктес компания</span>
+          </div>
+          <div class="stat-box" style="background:linear-gradient(135deg,#10B981,#059669);">
+            <strong><span data-target="94" data-suffix="%">94%</span></strong>
+            <span>Сәтті жұмысқа орналасу</span>
+          </div>
+          <div class="stat-box" style="background:linear-gradient(135deg,#EF4444,#DC2626);">
+            <strong><span data-target="48" data-suffix="сағ">48сағ</span></strong>
+            <span>Орташа жауап уақыты</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">💼</div>
+            Жұмыс<span>Тап</span>
+          </a>
+          <p>Қазақстандағы ең ірі жұмыс табу платформасы. Жетекші компаниялар мен үздік мамандарды байланыстырамыз.</p>
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Instagram">📷</a>
+            <a href="#" class="social-link" aria-label="Telegram">✈️</a>
+            <a href="#" class="social-link" aria-label="LinkedIn">💼</a>
+            <a href="#" class="social-link" aria-label="Facebook">👤</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Платформа</h4>
+          <ul>
+            <li><a href="index.html">Басты бет</a></li>
+            <li><a href="services.html">Вакансиялар</a></li>
+            <li><a href="about.html">Біз туралы</a></li>
+            <li><a href="blog.html">Блог</a></li>
+            <li><a href="contact.html">Байланыс</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Жұмыс берушілерге</h4>
+          <ul>
+            <li><a href="contact.html">Вакансия жариялау</a></li>
+            <li><a href="services.html">Тарифтер</a></li>
+            <li><a href="#">CV базасы</a></li>
+            <li><a href="#">Брендинг</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Іздеушілерге</h4>
+          <ul>
+            <li><a href="services.html">Жұмыс іздеу</a></li>
+            <li><a href="#">CV жасау</a></li>
+            <li><a href="blog.html">Кеңестер</a></li>
+            <li><a href="#">Мансап тесті</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2025 ЖұмысТап. Барлық құқықтар қорғалған. Автор: <strong style="color:#fff;">ЖұмысТап
+            Team</strong></span>
+        <div style="display:flex; gap:20px;">
+          <a href="#">Құпиялылық саясаты</a>
+          <a href="#">Пайдалану шарттары</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/index-features.js"></script>
+</body>
+
+</html>

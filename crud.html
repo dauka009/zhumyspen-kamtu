@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вакансия Менеджері (CRUD) — ЖұмысТап</title>
+  <meta name="description" content="ЖұмысТап CRUD панелі — вакансия қосу, өзгерту, жою және API арқылы деректер алу." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ═══════════════════════════════════════════════════════
+       CRUD PAGE — Практикалық жұмыс №4
+       ═══════════════════════════════════════════════════════ */
+
+    /* Page hero */
+    .crud-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 60%, #0F172A 100%);
+      padding: 60px 0 50px;
+      position: relative;
+      overflow: hidden;
+    }
+    .crud-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(108,99,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,.06) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    .crud-hero-content { position: relative; }
+    .crud-hero h1 {
+      font-family: var(--font-heading); font-size: clamp(1.8rem,4vw,2.8rem);
+      font-weight: 800; color: #fff; margin-bottom: 10px;
+    }
+    .crud-hero h1 span {
+      background: linear-gradient(135deg, #6C63FF, #A78BFA);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .crud-hero p { color: rgba(255,255,255,.6); font-size: 1rem; margin-bottom: 20px; }
+    .breadcrumb { font-size: .83rem; color: rgba(255,255,255,.45); }
+    .breadcrumb a { color: rgba(255,255,255,.6); transition: color .2s; }
+    .breadcrumb a:hover { color: #A5B4FC; }
+
+    /* Pill badges */
+    .crud-badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .crud-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 14px; border-radius: 50px;
+      font-size: .78rem; font-weight: 700;
+      border: 1px solid;
+    }
+    .badge-create { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.4); color: #6EE7B7; }
+    .badge-read   { background: rgba(108,99,255,.15); border-color: rgba(108,99,255,.4); color: #A5B4FC; }
+    .badge-update { background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.4); color: #FCD34D; }
+    .badge-delete { background: rgba(239,68,68,.15);  border-color: rgba(239,68,68,.4);  color: #FCA5A5; }
+
+    /* Layout */
+    .crud-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media(max-width: 900px) { .crud-layout { grid-template-columns: 1fr; } }
+
+    /* ── Form Panel ── */
+    .form-panel {
+      background: var(--bg-alt, #fff);
+      border: 1px solid var(--border-color, #E2E8F0);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      position: sticky; top: 86px;
+    }
+    .form-panel-header {
+      padding: 22px 28px 18px;
+      border-bottom: 1px solid var(--border-color, #E2E8F0);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .form-panel-header .fph-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.1rem; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(108,99,255,.35);
+    }
+    .form-panel-header h2 {
+      font-family: var(--font-heading); font-size: 1.05rem;
+      font-weight: 700; color: var(--text, #0F172A);
+    }
+    .form-panel-header p { font-size: .8rem; color: var(--text-muted, #64748B); margin-top: 2px; }
+    .form-panel-body { padding: 24px 28px 28px; }
+
+    /* Mode tabs */
+    .mode-tabs {
+      display: flex; gap: 6px; margin-bottom: 22px;
+      background: var(--bg, #F1F5F9);
+      border-radius: 12px; padding: 5px;
+    }
+    .mode-tab {
+      flex: 1; padding: 8px; border-radius: 9px; border: none;
+      font-size: .82rem; font-weight: 600; cursor: pointer;
+      background: transparent; color: var(--text-muted, #64748B);
+      transition: all .25s ease; font-family: inherit;
+    }
+    .mode-tab.active {
+      background: #fff;
+      color: #6C63FF;
+      box-shadow: 0 2px 10px rgba(0,0,0,.1);
+    }
+    body.dark-theme .mode-tab.active { background: #1E293B; }
+
+    /* Form fields */
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block; font-size: .83rem; font-weight: 600;
+      color: var(--text, #0F172A); margin-bottom: 6px;
+    }
+    .field label span { color: #EF4444; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--border-color, #E2E8F0);
+      border-radius: 12px; font-size: .9rem;
+      color: var(--text, #0F172A);
+      background: var(--bg, #F8FAFC);
+      font-family: inherit;
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #6C63FF;
+      box-shadow: 0 0 0 3px rgba(108,99,255,.12);
+      outline: none;
+    }
+    .field input.error { border-color: #EF4444 !important; }
+    .field .err-msg {
+      font-size: .76rem; color: #EF4444; margin-top: 4px;
+      display: none;
+    }
+    .field textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Form actions */
+    .form-actions { display: flex; gap: 10px; margin-top: 6px; }
+    .btn-submit {
+      flex: 1; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      color: #fff; font-weight: 700; font-size: .95rem;
+      cursor: pointer; transition: all .3s ease; font-family: inherit;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,99,255,.45); }
+    .btn-submit.danger { background: linear-gradient(135deg, #EF4444, #DC2626); }
+    .btn-cancel {
+      padding: 13px 20px; border: 1.5px solid var(--border-color, #E2E8F0);
+      border-radius: 12px; background: transparent;
+      color: var(--text-muted, #64748B); font-weight: 600;
+      cursor: pointer; transition: all .3s ease; font-family: inherit;
+      display: none;
+    }
+    .btn-cancel:hover { border-color: #6C63FF; color: #6C63FF; }
+    #edit-id-row { display: none; }
+
+    /* ── Jobs Panel ── */
+    .jobs-panel { min-width: 0; }
+
+    /* API Bar */
+    .api-bar {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      border-radius: 16px; padding: 18px 22px;
+      display: flex; align-items: center; gap: 14px;
+      flex-wrap: wrap; margin-bottom: 22px;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .api-bar-text { flex: 1; min-width: 160px; }
+    .api-bar-text h4 {
+      font-family: var(--font-heading); font-size: .95rem;
+      font-weight: 700; color: #fff; margin-bottom: 3px;
+    }
+    .api-bar-text p { font-size: .8rem; color: rgba(255,255,255,.5); }
+    .api-url-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; background: rgba(108,99,255,.25);
+      border: 1px solid rgba(108,99,255,.4); border-radius: 50px;
+      color: #A5B4FC; font-size: .75rem; font-family: monospace;
+      margin-bottom: 6px;
+    }
+    .btn-api {
+      padding: 10px 20px; border: none; border-radius: 50px;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      color: #fff; font-weight: 700; font-size: .83rem;
+      cursor: pointer; transition: all .3s ease; font-family: inherit;
+      white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-api:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(108,99,255,.45); }
+    .btn-api.loading { opacity: .7; cursor: not-allowed; transform: none; }
+    .api-status {
+      font-size: .78rem; padding: 4px 10px; border-radius: 50px;
+      font-weight: 600; white-space: nowrap;
+    }
+    .api-status.ok  { background: rgba(16,185,129,.2); color: #6EE7B7; }
+    .api-status.err { background: rgba(239,68,68,.2);  color: #FCA5A5; }
+    .api-status.loading { background: rgba(245,158,11,.2); color: #FCD34D; }
+
+    /* Search & Filter */
+    .search-filter-row {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; align-items: center;
+    }
+    .search-box {
+      flex: 1; min-width: 200px; position: relative;
+    }
+    .search-box input {
+      width: 100%; padding: 11px 14px 11px 38px;
+      border: 1.5px solid var(--border-color, #E2E8F0);
+      border-radius: 50px; font-size: .88rem;
+      color: var(--text, #0F172A); background: var(--bg-alt, #fff);
+      font-family: inherit; transition: border-color .25s ease;
+    }
+    .search-box input:focus { border-color: #6C63FF; outline: none; }
+    .search-box::before {
+      content: '🔍'; position: absolute;
+      left: 12px; top: 50%; transform: translateY(-50%);
+      font-size: .85rem; pointer-events: none;
+    }
+    .filter-select {
+      padding: 11px 16px; border: 1.5px solid var(--border-color, #E2E8F0);
+      border-radius: 50px; font-size: .88rem;
+      color: var(--text, #0F172A); background: var(--bg-alt, #fff);
+      font-family: inherit; cursor: pointer;
+      transition: border-color .25s ease;
+    }
+    .filter-select:focus { border-color: #6C63FF; outline: none; }
+
+    /* Stats row */
+    .jobs-stats {
+      display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .stat-chip {
+      padding: 6px 14px; border-radius: 50px;
+      font-size: .8rem; font-weight: 700;
+      background: var(--bg-alt, #fff);
+      border: 1px solid var(--border-color, #E2E8F0);
+      color: var(--text, #0F172A);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .stat-chip .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+
+    /* Jobs grid */
+    .jobs-list { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Job card (CRUD) */
+    .crud-card {
+      background: var(--bg-alt, #fff);
+      border: 1px solid var(--border-color, #E2E8F0);
+      border-radius: 16px; padding: 20px 22px;
+      display: flex; align-items: flex-start; gap: 16px;
+      transition: all .3s ease;
+      animation: fadeInCard .35s ease;
+      position: relative; overflow: hidden;
+    }
+    @keyframes fadeInCard {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .crud-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #6C63FF, #A78BFA);
+      transform: scaleY(0); transition: transform .3s ease; transform-origin: top;
+    }
+    .crud-card:hover { transform: translateX(4px); box-shadow: 0 8px 32px rgba(108,99,255,.12); border-color: rgba(108,99,255,.3); }
+    .crud-card:hover::before { transform: scaleY(1); }
+    .crud-card.api-card::before { background: linear-gradient(180deg, #10B981, #059669); }
+    .crud-card.deleting {
+      opacity: 0; transform: translateX(30px) scale(.95);
+      transition: all .35s ease;
+    }
+
+    .cc-logo {
+      width: 50px; height: 50px; border-radius: 13px;
+      display: grid; place-items: center;
+      font-size: 1.5rem; flex-shrink: 0;
+    }
+    .cc-body { flex: 1; min-width: 0; }
+    .cc-title {
+      font-weight: 700; font-size: 1rem;
+      color: var(--text, #0F172A); margin-bottom: 3px;
+    }
+    .cc-company {
+      font-size: .85rem; color: var(--text-muted, #64748B); margin-bottom: 8px;
+    }
+    .cc-desc {
+      font-size: .83rem; color: var(--text-muted, #64748B);
+      line-height: 1.5; margin-bottom: 10px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .cc-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cc-right {
+      display: flex; flex-direction: column;
+      align-items: flex-end; gap: 8px; flex-shrink: 0;
+    }
+    .cc-salary {
+      font-family: var(--font-heading); font-weight: 800;
+      color: #10B981; font-size: .95rem; white-space: nowrap;
+    }
+    .cc-source {
+      font-size: .72rem; color: var(--text-muted, #64748B);
+      padding: 2px 8px; background: var(--bg, #F1F5F9);
+      border-radius: 50px; border: 1px solid var(--border-color, #E2E8F0);
+    }
+    .cc-source.from-api { background: rgba(16,185,129,.1); color: #10B981; border-color: rgba(16,185,129,.3); }
+    .cc-actions { display: flex; gap: 8px; }
+    .btn-edit {
+      padding: 7px 16px; border-radius: 8px; border: 1.5px solid #6C63FF;
+      background: rgba(108,99,255,.08); color: #6C63FF;
+      font-size: .8rem; font-weight: 600; cursor: pointer;
+      transition: all .25s ease; font-family: inherit;
+    }
+    .btn-edit:hover { background: #6C63FF; color: #fff; }
+    .btn-del {
+      padding: 7px 12px; border-radius: 8px; border: 1.5px solid rgba(239,68,68,.4);
+      background: rgba(239,68,68,.06); color: #EF4444;
+      font-size: .85rem; cursor: pointer;
+      transition: all .25s ease; font-family: inherit;
+    }
+    .btn-del:hover { background: #EF4444; color: #fff; border-color: #EF4444; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-muted, #64748B);
+    }
+    .empty-state .es-icon { font-size: 3rem; margin-bottom: 14px; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--text, #0F172A); }
+    .empty-state p { font-size: .9rem; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+      background: #0F172A; color: #fff; padding: 14px 22px;
+      border-radius: 14px; font-size: .9rem; font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0,0,0,.3);
+      transform: translateY(80px); opacity: 0; transition: all .35s ease;
+      max-width: 320px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.toast-success { border-left: 4px solid #10B981; }
+    .toast.toast-error   { border-left: 4px solid #EF4444; }
+    .toast.toast-info    { border-left: 4px solid #6C63FF; }
+    .toast.toast-warning { border-left: 4px solid #F59E0B; }
+
+    /* Confirm modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2000; backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--bg-alt, #fff); border-radius: 20px;
+      padding: 32px 36px; max-width: 420px; width: 90%;
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+      transform: scale(.9) translateY(20px);
+      transition: all .3s ease;
+    }
+    .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+    .modal-icon {
+      font-size: 2.5rem; text-align: center; margin-bottom: 16px;
+    }
+    .modal-title {
+      font-family: var(--font-heading); font-size: 1.25rem;
+      font-weight: 800; text-align: center; color: var(--text, #0F172A);
+      margin-bottom: 10px;
+    }
+    .modal-msg { text-align: center; font-size: .9rem; color: var(--text-muted, #64748B); margin-bottom: 26px; }
+    .modal-job-name { font-weight: 700; color: var(--text, #0F172A); }
+    .modal-actions { display: flex; gap: 12px; }
+    .modal-btn-cancel {
+      flex: 1; padding: 13px; border-radius: 12px;
+      border: 1.5px solid var(--border-color, #E2E8F0);
+      background: transparent; color: var(--text-muted, #64748B);
+      font-weight: 600; cursor: pointer; transition: all .25s ease; font-family: inherit;
+    }
+    .modal-btn-cancel:hover { border-color: var(--text, #0F172A); color: var(--text, #0F172A); }
+    .modal-btn-confirm {
+      flex: 1; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #EF4444, #DC2626);
+      color: #fff; font-weight: 700; cursor: pointer;
+      transition: all .25s ease; font-family: inherit;
+    }
+    .modal-btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(239,68,68,.4); }
+
+    /* Edit modal */
+    .edit-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2001; backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    }
+    .edit-modal-overlay.open { opacity: 1; pointer-events: all; }
+    .edit-modal-box {
+      background: var(--bg-alt, #fff); border-radius: 20px;
+      padding: 28px 32px; max-width: 520px; width: 95%;
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+      transform: scale(.9) translateY(20px);
+      transition: all .3s ease;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .edit-modal-overlay.open .edit-modal-box { transform: scale(1) translateY(0); }
+    .edit-modal-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
+    }
+    .edit-modal-header .em-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .edit-modal-header h3 {
+      font-family: var(--font-heading); font-size: 1.1rem;
+      font-weight: 700; color: var(--text, #0F172A);
+    }
+    .edit-modal-header p { font-size: .8rem; color: var(--text-muted, #64748B); margin-top: 2px; }
+    .edit-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-save-edit {
+      flex: 1; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #fff; font-weight: 700; font-size: .95rem;
+      cursor: pointer; transition: all .3s ease; font-family: inherit;
+    }
+    .btn-save-edit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,158,11,.4); }
+
+    /* Dark theme patches */
+    body.dark-theme .form-panel,
+    body.dark-theme .crud-card,
+    body.dark-theme .modal-box,
+    body.dark-theme .edit-modal-box {
+      background: #1E293B; border-color: #334155;
+    }
+    body.dark-theme .field input,
+    body.dark-theme .field select,
+    body.dark-theme .field textarea,
+    body.dark-theme .search-box input,
+    body.dark-theme .filter-select {
+      background: #0F172A; border-color: #334155; color: #F1F5F9;
+    }
+    body.dark-theme .mode-tabs { background: #0F172A; }
+    body.dark-theme .cc-source { background: #0F172A; border-color: #334155; }
+    body.dark-theme .stat-chip { background: #1E293B; border-color: #334155; color: #94A3B8; }
+    body.dark-theme .cc-title, body.dark-theme .modal-title { color: #F1F5F9; }
+    body.dark-theme .filter-select { color: #94A3B8; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">💼</div>
+        Жұмыс<span>Тап</span>
+      </a>
+      <nav id="main-nav">
+        <a href="index.html">Басты бет</a>
+        <a href="about.html">Біз туралы</a>
+        <div class="dropdown">
+          <a href="services.html" class="dropdown-toggle">Вакансиялар</a>
+          <div class="dropdown-menu">
+            <a href="services.html">Барлық вакансиялар</a>
+            <a href="services.html#it">IT &amp; Технология</a>
+            <a href="services.html#marketing">Маркетинг</a>
+            <a href="services.html#finance">Қаржы</a>
+            <a href="services.html#design">Дизайн</a>
+          </div>
+        </div>
+        <a href="crud.html" class="active">CRUD Панелі</a>
+        <a href="blog.html">Блог</a>
+        <a href="contact.html">Байланыс</a>
+        <a href="login.html" id="nav-auth-link">Кіру</a>
+        <a href="register.html" class="nav-cta">Тіркелу</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Тема ауыстыру">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Мәзір" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- CRUD HERO -->
+    <section class="crud-hero">
+      <div class="container crud-hero-content">
+        <div class="breadcrumb" style="margin-bottom:16px;">
+          <a href="index.html">Басты бет</a> / <span>CRUD Панелі</span>
+        </div>
+        <h1>Вакансия <span>Менеджері</span></h1>
+        <p>Практикалық жұмыс №4 — CRUD операциялары + Fetch API + LocalStorage + Іздеу / Сүзгілеу</p>
+        <div class="crud-badges">
+          <span class="crud-badge badge-create">✚ Create</span>
+          <span class="crud-badge badge-read">👁 Read</span>
+          <span class="crud-badge badge-update">✏️ Update</span>
+          <span class="crud-badge badge-delete">🗑 Delete</span>
+          <span class="crud-badge badge-read" style="background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);color:#6EE7B7;">🌐 Fetch API</span>
+          <span class="crud-badge badge-update" style="background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.4);color:#93C5FD;">💾 LocalStorage</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:36px;">
+      <div class="container">
+        <div class="crud-layout">
+
+          <!-- ═══ LEFT: FORM PANEL ═══ -->
+          <div class="form-panel">
+            <div class="form-panel-header">
+              <div class="fph-icon" id="form-icon">✚</div>
+              <div>
+                <h2 id="form-title">Жаңа вакансия қосу</h2>
+                <p id="form-subtitle">Барлық жұлдызша (*) өрістер міндетті</p>
+              </div>
+            </div>
+            <div class="form-panel-body">
+              <!-- Mode tabs -->
+              <div class="mode-tabs" id="form-mode-tabs">
+                <button class="mode-tab active" id="tab-add" onclick="switchToAddMode()">✚ Қосу</button>
+                <button class="mode-tab" id="tab-edit-indicator" style="display:none;" onclick="cancelEdit()">← Болдырмау</button>
+              </div>
+
+              <form id="job-form" novalidate>
+                <!-- Hidden ID for edit mode -->
+                <div id="edit-id-row">
+                  <div class="field">
+                    <label>Өзгертілетін вакансия ID</label>
+                    <input type="text" id="f-id" readonly style="opacity:.5; cursor:not-allowed;" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="f-title">Лауазым атауы <span>*</span></label>
+                  <input type="text" id="f-title" placeholder="мыс. Senior Frontend Developer" />
+                  <div class="err-msg" id="err-title">Лауазым атауын енгізіңіз!</div>
+                </div>
+
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-company">Компания <span>*</span></label>
+                    <input type="text" id="f-company" placeholder="мыс. Kaspi Bank" />
+                    <div class="err-msg" id="err-company">Компанияны енгізіңіз!</div>
+                  </div>
+                  <div class="field">
+                    <label for="f-city">Қала <span>*</span></label>
+                    <input type="text" id="f-city" placeholder="мыс. Алматы" />
+                    <div class="err-msg" id="err-city">Қаланы енгізіңіз!</div>
+                  </div>
+                </div>
+
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-salary">Жалақы (₸/ай) <span>*</span></label>
+                    <input type="number" id="f-salary" placeholder="мыс. 800000" min="0" />
+                    <div class="err-msg" id="err-salary">Жалақыны енгізіңіз!</div>
+                  </div>
+                  <div class="field">
+                    <label for="f-category">Категория <span>*</span></label>
+                    <select id="f-category">
+                      <option value="">— Таңдаңыз —</option>
+                      <option value="it">💻 IT &amp; Технология</option>
+                      <option value="marketing">📊 Маркетинг</option>
+                      <option value="finance">💰 Қаржы</option>
+                      <option value="design">🎨 Дизайн</option>
+                      <option value="medical">⚕️ Медицина</option>
+                      <option value="education">📚 Білім</option>
+                      <option value="other">🔧 Басқа</option>
+                    </select>
+                    <div class="err-msg" id="err-category">Категория таңдаңыз!</div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="f-type">Жұмыс түрі</label>
+                  <select id="f-type">
+                    <option value="full">🕐 Толық күн</option>
+                    <option value="part">⏳ Жартылай күн</option>
+                    <option value="remote">🌐 Қашықтан</option>
+                    <option value="hybrid">🔀 Гибридті</option>
+                    <option value="internship">🎓 Тағылымдама</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="f-desc">Қысқаша сипаттама</label>
+                  <textarea id="f-desc" placeholder="Вакансия туралы қысқаша жазыңыз..."></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="f-deadline">Мерзімі</label>
+                  <input type="date" id="f-deadline" />
+                </div>
+
+                <div class="field">
+                  <label for="f-emoji">Компания белгішесі (emoji)</label>
+                  <input type="text" id="f-emoji" placeholder="мыс. 🏦 немесе 💼" maxlength="4" />
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn-submit" id="form-submit-btn">✚ Вакансия қосу</button>
+                  <button type="button" class="btn-cancel" id="form-cancel-btn" onclick="cancelEdit()">✕ Болдырмау</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <!-- /form-panel -->
+
+          <!-- ═══ RIGHT: JOBS PANEL ═══ -->
+          <div class="jobs-panel">
+
+            <!-- API Bar -->
+            <div class="api-bar">
+              <div class="api-bar-text">
+                <div class="api-url-badge">📡 GET https://remotive.com/api/remote-jobs?limit=5</div>
+                <h4>Remotive API — нақты жұмыс деректері</h4>
+                <p>Шетелдік IT вакансияларын Fetch API арқылы алу (Тапсырма 4.7)</p>
+              </div>
+              <span class="api-status" id="api-status">⏱ Жүктелмеді</span>
+              <button class="btn-api" id="btn-fetch-api" onclick="fetchJobsFromAPI()">
+                🌐 API-дан жүктеу
+              </button>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="search-filter-row">
+              <div class="search-box">
+                <input type="text" id="search-input" placeholder="Вакансия, компания, қала бойынша іздеу..." oninput="filterJobs()" />
+              </div>
+              <select class="filter-select" id="filter-category" onchange="filterJobs()">
+                <option value="all">🔍 Барлық категория</option>
+                <option value="it">💻 IT &amp; Tech</option>
+                <option value="marketing">📊 Маркетинг</option>
+                <option value="finance">💰 Қаржы</option>
+                <option value="design">🎨 Дизайн</option>
+                <option value="medical">⚕️ Медицина</option>
+                <option value="education">📚 Білім</option>
+                <option value="other">🔧 Басқа</option>
+              </select>
+              <select class="filter-select" id="filter-type" onchange="filterJobs()">
+                <option value="all">📋 Барлық түр</option>
+                <option value="full">Толық күн</option>
+                <option value="part">Жартылай</option>
+                <option value="remote">Қашықтан</option>
+                <option value="hybrid">Гибридті</option>
+                <option value="internship">Тағылымдама</option>
+              </select>
+            </div>
+
+            <!-- Stats chips -->
+            <div class="jobs-stats">
+              <div class="stat-chip">
+                <span class="dot" style="background:#6C63FF;"></span>
+                Барлығы: <strong id="count-total">0</strong>
+              </div>
+              <div class="stat-chip">
+                <span class="dot" style="background:#10B981;"></span>
+                Жергілікті: <strong id="count-local">0</strong>
+              </div>
+              <div class="stat-chip">
+                <span class="dot" style="background:#F59E0B;"></span>
+                API: <strong id="count-api">0</strong>
+              </div>
+              <div class="stat-chip">
+                <span class="dot" style="background:#94A3B8;"></span>
+                Сүзгіден өтті: <strong id="count-filtered">0</strong>
+              </div>
+            </div>
+
+            <!-- Jobs list -->
+            <div class="jobs-list" id="jobs-list">
+              <div class="empty-state" id="empty-state">
+                <div class="es-icon">📋</div>
+                <h3>Вакансия жоқ</h3>
+                <p>Сол жақтағы форма арқылы жаңа вакансия қосыңыз немесе API-дан деректер жүктеңіз</p>
+              </div>
+            </div>
+
+          </div>
+          <!-- /jobs-panel -->
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">💼</div>
+            Жұмыс<span>Тап</span>
+          </a>
+          <p>Қазақстандағы ең ірі жұмыс табу платформасы.</p>
+          <div class="social-links">
+            <a href="#" class="social-link">📷</a>
+            <a href="#" class="social-link">✈️</a>
+            <a href="#" class="social-link">💼</a>
+            <a href="#" class="social-link">👤</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Платформа</h4>
+          <ul>
+            <li><a href="index.html">Басты бет</a></li>
+            <li><a href="services.html">Вакансиялар</a></li>
+            <li><a href="crud.html">CRUD Панелі</a></li>
+            <li><a href="blog.html">Блог</a></li>
+            <li><a href="contact.html">Байланыс</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Іздеушілерге</h4>
+          <ul>
+            <li><a href="services.html">Жұмыс іздеу</a></li>
+            <li><a href="crud.html">Вакансия қосу</a></li>
+            <li><a href="blog.html">Кеңестер</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 ЖұмысТап. Барлық құқықтар қорғалған.</span>
+        <div style="display:flex; gap:20px;">
+          <a href="#">Құпиялылық</a>
+          <a href="#">Шарттар</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── DELETE CONFIRM MODAL ── -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal-box">
+      <div class="modal-icon">🗑️</div>
+      <div class="modal-title">Жоюды растаңыз</div>
+      <div class="modal-msg">
+        <span class="modal-job-name" id="modal-job-name">"..."</span> вакансиясын шынымен жойғыңыз келе ме?
+        Бұл әрекетті кері қайтару мүмкін емес.
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn-cancel" onclick="closeDeleteModal()">Болдырмау</button>
+        <button class="modal-btn-confirm" id="modal-confirm-btn">🗑️ Иә, жою</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EDIT MODAL ── -->
+  <div class="edit-modal-overlay" id="edit-modal">
+    <div class="edit-modal-box">
+      <div class="edit-modal-header">
+        <div class="em-icon">✏️</div>
+        <div>
+          <h3>Вакансияны өзгерту</h3>
+          <p>Деректерді жаңартып, сақтаңыз</p>
+        </div>
+      </div>
+
+      <form id="edit-form" novalidate>
+        <input type="hidden" id="ef-id" />
+        <div class="field">
+          <label for="ef-title">Лауазым атауы <span>*</span></label>
+          <input type="text" id="ef-title" placeholder="Лауазым атауы" />
+          <div class="err-msg" id="ef-err-title">Міндетті өріс!</div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="ef-company">Компания <span>*</span></label>
+            <input type="text" id="ef-company" placeholder="Компания" />
+            <div class="err-msg" id="ef-err-company">Міндетті өріс!</div>
+          </div>
+          <div class="field">
+            <label for="ef-city">Қала <span>*</span></label>
+            <input type="text" id="ef-city" placeholder="Қала" />
+            <div class="err-msg" id="ef-err-city">Міндетті өріс!</div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="ef-salary">Жалақы (₸/ай) <span>*</span></label>
+            <input type="number" id="ef-salary" placeholder="800000" min="0" />
+            <div class="err-msg" id="ef-err-salary">Міндетті өріс!</div>
+          </div>
+          <div class="field">
+            <label for="ef-category">Категория</label>
+            <select id="ef-category">
+              <option value="it">💻 IT &amp; Технология</option>
+              <option value="marketing">📊 Маркетинг</option>
+              <option value="finance">💰 Қаржы</option>
+              <option value="design">🎨 Дизайн</option>
+              <option value="medical">⚕️ Медицина</option>
+              <option value="education">📚 Білім</option>
+              <option value="other">🔧 Басқа</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="ef-type">Жұмыс түрі</label>
+            <select id="ef-type">
+              <option value="full">🕐 Толық күн</option>
+              <option value="part">⏳ Жартылай күн</option>
+              <option value="remote">🌐 Қашықтан</option>
+              <option value="hybrid">🔀 Гибридті</option>
+              <option value="internship">🎓 Тағылымдама</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ef-emoji">Emoji</label>
+            <input type="text" id="ef-emoji" maxlength="4" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ef-desc">Сипаттама</label>
+          <textarea id="ef-desc" placeholder="Вакансия туралы..."></textarea>
+        </div>
+        <div class="field">
+          <label for="ef-deadline">Мерзімі</label>
+          <input type="date" id="ef-deadline" />
+        </div>
+        <div class="edit-actions">
+          <button type="button" class="modal-btn-cancel" onclick="closeEditModal()">Болдырмау</button>
+          <button type="submit" class="btn-save-edit">💾 Өзгерістерді сақтау</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/crud.js"></script>
+</body>
+</html>

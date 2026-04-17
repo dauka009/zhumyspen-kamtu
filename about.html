@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="kk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Біз туралы — ЖұмысТап</title>
+  <meta name="description"
+    content="ЖұмысТап компаниясы туралы ақпарат. Біздің миссиямыз, командамыз және мақсаттарымыз." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Тапсырма 4: Көріну / Жасыру — FAQ аккордеон стильдері */
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      border: 1.5px solid var(--border-color, #E2E8F0);
+      border-radius: 14px; overflow: hidden;
+      background: var(--bg-alt, #fff);
+      transition: border-color .3s ease, box-shadow .3s ease;
+    }
+    .faq-item.open { border-color: #6C63FF; box-shadow: 0 4px 20px rgba(108,99,255,.12); }
+    .faq-question {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; cursor: pointer; user-select: none; gap: 16px;
+    }
+    .faq-question h4 {
+      font-family: var(--font-heading); font-size: 1rem; font-weight: 700;
+      color: var(--text, #0F172A); flex: 1; margin: 0;
+    }
+    .faq-icon {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--bg, #F1F5F9); display: grid; place-items: center;
+      font-size: .9rem; transition: transform .35s ease, background .3s ease;
+      flex-shrink: 0; color: #6C63FF; font-weight: 700;
+    }
+    .faq-item.open .faq-icon { transform: rotate(180deg); background: #6C63FF; color: #fff; }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height .4s cubic-bezier(.4,0,.2,1), padding .3s ease;
+      padding: 0 24px;
+    }
+    .faq-answer.visible { max-height: 300px; padding: 0 24px 20px; }
+    .faq-answer p { font-size: .95rem; color: var(--text-muted, #64748B); line-height: 1.8; margin: 0; }
+    body.dark-theme .faq-item { background: #1E293B; border-color: #334155; }
+    body.dark-theme .faq-question h4 { color: #F1F5F9; }
+    body.dark-theme .faq-icon { background: #0F172A; }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">💼</div>
+        JUMYS<span>Tap</span>
+      </a>
+      <nav id="main-nav">
+        <a href="index.html">Басты бет</a>
+        <a href="about.html" class="active">Біз туралы</a>
+        <div class="dropdown">
+          <a href="services.html" class="dropdown-toggle">Вакансиялар</a>
+          <div class="dropdown-menu">
+            <a href="services.html">Барлық вакансиялар</a>
+            <a href="services.html#it">IT & Технология</a>
+            <a href="services.html#marketing">Маркетинг</a>
+            <a href="services.html#finance">Қаржы</a>
+            <a href="services.html#design">Дизайн</a>
+          </div>
+        </div>
+        <a href="blog.html">Блог</a>
+        <a href="contact.html">Байланыс</a>
+        <a href="contact.html" class="nav-cta">Жұмыс жариялау</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Тема ауыстыру">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Мәзір" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <div class="container page-hero-content">
+        <h1>Біз туралы</h1>
+        <p>ЖұмысТап-тың тарихы, миссиясы және командасы туралы білу</p>
+        <div class="breadcrumb">
+          <a href="index.html">Басты бет</a> / <span>Біз туралы</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-visual">
+            <div class="emoji-stack">🚀 💼 🌟</div>
+            <br />
+            <p style="font-size:1rem; color:var(--primary); font-weight:700; font-family:var(--font-heading);">
+              Қазақстанның №1<br />Жұмыс Платформасы
+            </p>
+            <p style="font-size:.88rem; color:var(--mid); margin-top:8px;">2019 жылдан бері жұмыс нарығын өзгертуде</p>
+          </div>
+
+          <div class="about-text">
+            <div class="section-label">Біздің тарихымыз</div>
+            <h2>ЖұмысТап дегеніміз кім?</h2>
+            <p>
+              ЖұмысТап — 2019 жылы Алматыда үш жас кәсіпкер тарапынан құрылған Қазақстандағы ең ірі жұмыс іздеу
+              платформасы. Біздің мақсатымыз — жұмыс іздеушілер мен жұмыс берушілер арасындағы алшақтықты жою.
+            </p>
+            <p>
+              Бүгінгі күні платформамызда <strong>3,500-ден астам компания</strong> мен <strong>85,000+ маман</strong>
+              тіркелген. Ай сайын 12,000-нан астам жаңа вакансия жарияланады.
+            </p>
+            <p>
+              Біз жай ғана сайт емеспіз — біз Қазақстандағы жұмыс нарығының экожүйесін қалыптастыратын технологиялық
+              компаниямыз.
+            </p>
+
+            <div class="about-values">
+              <div class="value-item">
+                <div class="value-icon">🎯</div>
+                <div class="value-text">
+                  <h4>Миссиямыз</h4>
+                  <p>Әрбір адамды арман жұмысымен байланыстыру</p>
+                </div>
+              </div>
+              <div class="value-item">
+                <div class="value-icon">👁️</div>
+                <div class="value-text">
+                  <h4>Біздің көзқарасымыз</h4>
+                  <p>Жұмыс нарығын ашық, әділ және қолжетімді ету</p>
+                </div>
+              </div>
+              <div class="value-item">
+                <div class="value-icon">💎</div>
+                <div class="value-text">
+                  <h4>Сапа</h4>
+                  <p>Тек тексерілген компаниялар мен нақты вакансиялар</p>
+                </div>
+              </div>
+              <div class="value-item">
+                <div class="value-icon">🤝</div>
+                <div class="value-text">
+                  <h4>Сенімділік</h4>
+                  <p>Жұмыс берушілер мен іздеушілер арасындағы сенім</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="section" style="background: linear-gradient(135deg, #0F172A, #1E1B4B);">
+      <div class="container">
+        <div class="section-header" style="margin-bottom:40px;">
+          <div class="section-label" style="background:rgba(108,99,255,.2); color:#A5B4FC;">Сандар тілімен</div>
+          <h2 style="color:white;">Біздің жетістіктеріміз</h2>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <strong><span data-target="12000" data-suffix="+">12,000+</span></strong>
+            <span>Белсенді вакансия</span>
+          </div>
+          <div class="stat-box" style="background:linear-gradient(135deg,#F59E0B,#D97706);">
+            <strong><span data-target="3500" data-suffix="+">3,500+</span></strong>
+            <span>Серіктес компания</span>
+          </div>
+          <div class="stat-box" style="background:linear-gradient(135deg,#10B981,#059669);">
+            <strong><span data-target="85000" data-suffix="+">85,000+</span></strong>
+            <span>Тіркелген маман</span>
+          </div>
+          <div class="stat-box" style="background:linear-gradient(135deg,#EF4444,#DC2626);">
+            <strong><span data-target="6" data-suffix="жыл">6 жыл</span></strong>
+            <span>Платформа тарихы</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">Команда</div>
+          <h2>Біздің командамыз</h2>
+          <p>ЖұмысТап-ты ірі платформаға айналдырған адамдар</p>
+        </div>
+
+        <div class="team-grid">
+          <article class="team-card">
+            <div class="team-avatar">👨‍💻</div>
+            <h4>Асқар Бейсенов</h4>
+            <span>Бас директор (CEO)</span>
+            <p style="font-size:.82rem; color:var(--mid); margin-top:10px; line-height:1.6;">
+              10 жылдық тәжірибесі бар технология кәсіпкері
+            </p>
+          </article>
+
+          <article class="team-card">
+            <div class="team-avatar" style="background:linear-gradient(135deg,#F59E0B,#D97706);">👩‍🎨</div>
+            <h4>Айгүл Назарова</h4>
+            <span>Өнім директоры (CPO)</span>
+            <p style="font-size:.82rem; color:var(--mid); margin-top:10px; line-height:1.6;">
+              UX стратегиясы мен пайдаланушы тәжірибесінің сарапшысы
+            </p>
+          </article>
+
+          <article class="team-card">
+            <div class="team-avatar" style="background:linear-gradient(135deg,#10B981,#059669);">👨‍📊</div>
+            <h4>Дамир Сейтқали</h4>
+            <span>Маркетинг директоры</span>
+            <p style="font-size:.82rem; color:var(--mid); margin-top:10px; line-height:1.6;">
+              Digital маркетинг пен брендинг стратегиясының маманы
+            </p>
+          </article>
+
+          <article class="team-card">
+            <div class="team-avatar" style="background:linear-gradient(135deg,#EF4444,#DC2626);">👩‍💼</div>
+            <h4>Жанна Ахметова</h4>
+            <span>HR Директоры</span>
+            <p style="font-size:.82rem; color:var(--mid); margin-top:10px; line-height:1.6;">
+              Жұмыс нарығы мен HR трендтерінің тәжірибелі сарапшысы
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASIDE + TIMELINE -->
+    <section class="section">
+      <div class="container">
+        <div class="content-with-aside">
+          <div>
+            <div class="section-label">Тарихымыз</div>
+            <h2 style="font-family:var(--font-heading); font-size:1.9rem; font-weight:800; margin-bottom:28px;">Даму
+              жолы</h2>
+
+            <div style="display:flex; flex-direction:column; gap:24px;">
+              <div style="display:flex; gap:20px; align-items:flex-start;">
+                <div
+                  style="width:52px; height:52px; background:var(--primary); border-radius:50%; display:grid; place-items:center; color:white; font-weight:800; font-size:.85rem; flex-shrink:0;">
+                  2019</div>
+                <div
+                  style="padding:20px; background:var(--white); border-radius:var(--radius-sm); border:1px solid var(--border); flex:1;">
+                  <h4 style="font-weight:700; margin-bottom:8px;">Компания құрылды</h4>
+                  <p style="color:var(--mid); font-size:.9rem;">Алматыда 3 адамнан тұратын команда ЖұмысТап-ты іске
+                    қосты. Алғашқы 100 вакансия жарияланды.</p>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:20px; align-items:flex-start;">
+                <div
+                  style="width:52px; height:52px; background:#F59E0B; border-radius:50%; display:grid; place-items:center; color:white; font-weight:800; font-size:.85rem; flex-shrink:0;">
+                  2021</div>
+                <div
+                  style="padding:20px; background:var(--white); border-radius:var(--radius-sm); border:1px solid var(--border); flex:1;">
+                  <h4 style="font-weight:700; margin-bottom:8px;">Кеңею кезеңі</h4>
+                  <p style="color:var(--mid); font-size:.9rem;">Мобильді қосымша іске қосылды. Қолданушылар саны
+                    20,000-ға жетті. Астана офисі ашылды.</p>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:20px; align-items:flex-start;">
+                <div
+                  style="width:52px; height:52px; background:#10B981; border-radius:50%; display:grid; place-items:center; color:white; font-weight:800; font-size:.85rem; flex-shrink:0;">
+                  2023</div>
+                <div
+                  style="padding:20px; background:var(--white); border-radius:var(--radius-sm); border:1px solid var(--border); flex:1;">
+                  <h4 style="font-weight:700; margin-bottom:8px;">Жетекші платформа</h4>
+                  <p style="color:var(--mid); font-size:.9rem;">Қазақстандағы №1 жұмыс табу платформасы атанды. 1,000+
+                    корпоративті серіктес.</p>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:20px; align-items:flex-start;">
+                <div
+                  style="width:52px; height:52px; background:var(--primary-dark); border-radius:50%; display:grid; place-items:center; color:white; font-weight:800; font-size:.85rem; flex-shrink:0;">
+                  2025</div>
+                <div
+                  style="padding:20px; background:var(--white); border-radius:var(--radius-sm); border:1px solid var(--border); flex:1;">
+                  <h4 style="font-weight:700; margin-bottom:8px;">AI интеграциясы</h4>
+                  <p style="color:var(--mid); font-size:.9rem;">Жасанды интеллект негізіндегі вакансия ұсыну жүйесі іске
+                    қосылды. 85,000+ маман.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside>
+            <h3>🏆 Марапаттар</h3>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div style="padding:14px; background:var(--light); border-radius:var(--radius-sm);">
+                <div style="font-weight:700; font-size:.9rem; margin-bottom:4px;">🥇 Үздік Startup 2021</div>
+                <div style="font-size:.8rem; color:var(--mid);">Astana Hub марапаты</div>
+              </div>
+              <div style="padding:14px; background:var(--light); border-radius:var(--radius-sm);">
+                <div style="font-weight:700; font-size:.9rem; margin-bottom:4px;">🏅 HR Tech Award 2022</div>
+                <div style="font-size:.8rem; color:var(--mid);">Орталық Азия бойынша</div>
+              </div>
+              <div style="padding:14px; background:var(--light); border-radius:var(--radius-sm);">
+                <div style="font-weight:700; font-size:.9rem; margin-bottom:4px;">⭐ Forbes 30 Under 30</div>
+                <div style="font-size:.8rem; color:var(--mid);">Forbes Kazakhstan, 2023</div>
+              </div>
+              <div style="padding:14px; background:var(--light); border-radius:var(--radius-sm);">
+                <div style="font-weight:700; font-size:.9rem; margin-bottom:4px;">🚀 Best Tech Company</div>
+                <div style="font-size:.8rem; color:var(--mid);">Digital Kazakhstan Forum 2024</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ТАПСЫРМА 4: Көріну/Жасыру — FAQ аккордеон -->
+    <section class="section section-alt">
+      <div class="container">
+        <div style="max-width:700px; margin:0 auto;">
+          <div class="section-header">
+            <div class="section-label">Жиі қойылатын сұрақтар</div>
+            <h2>Платформа туралы сұрақтар</h2>
+            <p>Түрақты ЖҚС бөліміне басқаңыз! Сауалыңызды табпадыңыз ба — байланысқа шығыңыз</p>
+          </div>
+
+          <div class="faq-list" id="faq-list">
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <h4>👤 ЖұмысТапқа қалай тіркелуге болады?</h4>
+                <div class="faq-icon">▼</div>
+              </div>
+              <div class="faq-answer">
+                <p>register.html бетіне кіріп, атыңызды, email мекенжайыңызды және кемінде 6 символды құпиясөзіңізді енгізіңіз. Деректер localStorage-те сақталады — жүйеге кіру бірден мүмкін болады.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <h4>💰 Платформаны пайдалану тегін бе?</h4>
+                <div class="faq-icon">▼</div>
+              </div>
+              <div class="faq-answer">
+                <p>Жұмыс іздеушілер үшін платформа толықтай тегін! Жұмыс жариялаушылар үшін Стартер, Бизнес және Корпоративті тарифтер бар — толық ақпарат Вакансиялар бетінде.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <h4>📎 CV-імді қалай жүктеуге болады?</h4>
+                <div class="faq-icon">▼</div>
+              </div>
+              <div class="faq-answer">
+                <p>Аккаунтқа кіріп, «Менің профилім» бөліміне өтіңіз. PDF, Word форматтары қолданылады. Содан соң қатар жұмыс берушілер Сіздің CV-іңізді көре алады — олардан оңай шақыру жеңіледі.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <h4>🔔 Жұмыс хабарламасын қалай алуға болады?</h4>
+                <div class="faq-icon">▼</div>
+              </div>
+              <div class="faq-answer">
+                <p>Негізгі бетте «Жазылу» формасын пайдаланыңыз. Атыңызды және email-іңізді енгіземін — аптасына 2 рет сізге сәйкес вакансиялар жіберіледі. Спам жоқ, кез-келген уақытта тоқтатуға болады.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <h4>🌐 Қашықтан жұмыс іздеуге бола ма?</h4>
+                <div class="faq-icon">▼</div>
+              </div>
+              <div class="faq-answer">
+                <p>Иә! Платформамызда қашықтан (Remote) жұмыс өрістері бар. «Қашықтан» сүзгіші арқылы вакансияларды сүзгілеңіз — Вакансиялар бетінде фильтр батырмаларын пайдаланыңыз.</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-question">
+                <h4>🤝 Жұмыс жариялауға қалай тіркелуге болады?</h4>
+                <div class="faq-icon">▼</div>
+              </div>
+              <div class="faq-answer">
+                <p>Компания аккаунтын жасап, Тарифтік жоспарлар бетіне өтіңіз. Стартер тегін — 3 вакансияға дейін. Бизнес және Корпоративті жоспарлар шексіз мүмкіндіктер береді.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">💼</div>
+            Жұмыс<span>Тап</span>
+          </a>
+          <p>Қазақстандағы ең ірі жұмыс табу платформасы. Жетекші компаниялар мен үздік мамандарды байланыстырамыз.</p>
+          <div class="social-links">
+            <a href="#" class="social-link">📷</a>
+            <a href="#" class="social-link">✈️</a>
+            <a href="#" class="social-link">💼</a>
+            <a href="#" class="social-link">👤</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Платформа</h4>
+          <ul>
+            <li><a href="index.html">Басты бет</a></li>
+            <li><a href="services.html">Вакансиялар</a></li>
+            <li><a href="about.html">Біз туралы</a></li>
+            <li><a href="blog.html">Блог</a></li>
+            <li><a href="contact.html">Байланыс</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Жұмыс берушілерге</h4>
+          <ul>
+            <li><a href="contact.html">Вакансия жариялау</a></li>
+            <li><a href="services.html">Тарифтер</a></li>
+            <li><a href="#">CV базасы</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Іздеушілерге</h4>
+          <ul>
+            <li><a href="services.html">Жұмыс іздеу</a></li>
+            <li><a href="#">CV жасау</a></li>
+            <li><a href="blog.html">Кеңестер</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 ЖұмысТап. Авторлар: <strong style="color:#fff;">ЖұмысТап Team</strong></span>
+        <div style="display:flex; gap:20px;">
+          <a href="#">Құпиялылық</a>
+          <a href="#">Шарттар</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/about-faq.js"></script>
+</body>
+
+</html>

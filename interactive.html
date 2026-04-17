@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="kk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Практикалық жұмыс №2 — Интерактивті элементтер | ЖұмысТап</title>
+  <meta name="description" content="JavaScript көмегімен интерактивті элементтер: батырмалар, формалар, DOM өзгерту, таймер және стиль өзгерту." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ===== INTERACTIVE PAGE SPECIFIC STYLES ===== */
+    .lab-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 60%, #0F172A 100%);
+      padding: 60px 0 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .lab-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(108,99,255,.2) 0%, transparent 70%);
+    }
+    .lab-hero-content { position: relative; max-width: 700px; margin: 0 auto; padding: 0 24px; }
+    .lab-hero h1 { font-family: var(--font-heading); font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 800; color: #fff; margin-bottom: 14px; }
+    .lab-hero h1 span { background: linear-gradient(135deg, #6C63FF, #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .lab-hero p { color: rgba(255,255,255,.65); font-size: 1rem; }
+
+    /* Task sections */
+    .tasks-wrapper { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; display: flex; flex-direction: column; gap: 36px; }
+    .task-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      transition: var(--transition);
+    }
+    .task-card:hover { box-shadow: 0 8px 40px rgba(108,99,255,.13); }
+    .task-header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 22px 28px;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      color: #fff;
+    }
+    .task-num {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.2);
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-family: var(--font-heading); font-size: 1.1rem; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .task-header h2 { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; margin: 0; }
+    .task-header p { font-size: .85rem; opacity: .8; margin: 2px 0 0; }
+    .task-body { padding: 28px; }
+
+    /* Task 1 */
+    #t1-text { font-size: 1.15rem; font-weight: 600; color: var(--dark); margin-bottom: 16px; transition: var(--transition); }
+    .demo-btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .demo-btn {
+      padding: 11px 22px; border-radius: 50px; font-weight: 600; font-size: .9rem;
+      border: none; cursor: pointer; transition: var(--transition);
+    }
+    .demo-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+    .btn-change-text { background: linear-gradient(135deg, #6C63FF, #4F46E5); color: #fff; }
+    .btn-change-color { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; }
+    .btn-add-elem { background: linear-gradient(135deg, #10B981, #059669); color: #fff; }
+    #t1-new-elements { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .new-chip {
+      padding: 6px 16px; background: #EEF2FF; color: #4F46E5;
+      border-radius: 50px; font-size: .85rem; font-weight: 600;
+      animation: popIn .3s ease;
+    }
+    @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* Task 2 */
+    .form-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px; }
+    .form-field label { font-size: .85rem; font-weight: 600; color: var(--dark); }
+    .form-field input {
+      padding: 11px 16px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-size: .95rem; transition: var(--transition); background: #F8FAFC; color: var(--dark);
+    }
+    .form-field input:focus { border-color: #6C63FF; background: #fff; box-shadow: 0 0 0 3px rgba(108,99,255,.1); }
+    .form-field input.error-field { border-color: #EF4444 !important; background: #FEF2F2; }
+    .form-field input.success-field { border-color: #10B981 !important; background: #F0FDF4; }
+    .error-msg { font-size: .8rem; color: #EF4444; font-weight: 500; display: none; }
+    .t2-submit { margin-top: 16px; padding: 12px 28px; border-radius: 50px; border: none; cursor: pointer; font-weight: 700; font-size: .95rem; background: linear-gradient(135deg, #6C63FF, #4F46E5); color: #fff; transition: var(--transition); }
+    .t2-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,99,255,.4); }
+    #t2-output {
+      margin-top: 18px; padding: 16px 20px; border-radius: 12px;
+      background: linear-gradient(135deg, #F0FDF4, #DCFCE7); border: 1px solid #86EFAC;
+      display: none; font-size: .95rem; color: #166534;
+    }
+
+    /* Task 3 */
+    .t3-controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .t3-input { padding: 11px 16px; border-radius: 10px; border: 1.5px solid var(--border); font-size: .95rem; flex: 1; min-width: 180px; background: #F8FAFC; color: var(--dark); }
+    .t3-input:focus { outline: none; border-color: #6C63FF; }
+    #t3-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .t3-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 18px; background: #F8FAFC; border-radius: 12px;
+      border: 1px solid var(--border); animation: slideIn .3s ease;
+      font-size: .95rem; color: var(--dark);
+    }
+    @keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .t3-del {
+      background: none; border: none; cursor: pointer; color: #EF4444;
+      font-size: 1.1rem; padding: 4px 8px; border-radius: 8px; transition: var(--transition);
+    }
+    .t3-del:hover { background: #FEE2E2; }
+
+    /* Task 4 */
+    .t4-toggle-btn {
+      padding: 11px 24px; border-radius: 50px; border: 2px solid #6C63FF; cursor: pointer;
+      font-weight: 600; color: #6C63FF; background: transparent; font-size: .92rem; transition: var(--transition);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .t4-toggle-btn:hover { background: #6C63FF; color: #fff; }
+    .t4-toggle-btn .icon { transition: transform var(--transition); }
+    .t4-toggle-btn.open .icon { transform: rotate(180deg); }
+    #t4-panel {
+      margin-top: 16px; padding: 20px; background: #F8FAFC; border-radius: 14px;
+      border: 1px solid var(--border); overflow: hidden;
+      max-height: 0; opacity: 0;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1), opacity .3s ease, padding .3s ease;
+      padding-top: 0; padding-bottom: 0;
+    }
+    #t4-panel.visible { max-height: 400px; opacity: 1; padding: 20px; }
+    .t4-menu-items { display: flex; flex-direction: column; gap: 8px; }
+    .t4-menu-item {
+      padding: 10px 16px; border-radius: 10px; background: #fff;
+      border: 1px solid var(--border); font-size: .9rem; color: var(--dark);
+      cursor: pointer; transition: var(--transition);
+    }
+    .t4-menu-item:hover { background: #EEF2FF; color: #6C63FF; border-color: #A5B4FC; }
+
+    /* Task 5 */
+    .t5-display {
+      text-align: center; padding: 30px;
+      background: linear-gradient(135deg, #0F172A, #1E1B4B);
+      border-radius: 16px; margin-bottom: 18px;
+    }
+    .t5-counter { font-family: var(--font-heading); font-size: 4rem; font-weight: 800; color: #fff; line-height: 1; }
+    .t5-label { font-size: .85rem; color: rgba(255,255,255,.5); margin-top: 8px; }
+    .t5-time { font-size: 1.1rem; color: rgba(255,255,255,.7); margin-top: 12px; font-weight: 500; }
+    .t5-controls { display: flex; gap: 12px; flex-wrap: wrap; }
+    .t5-btn { padding: 10px 22px; border-radius: 50px; border: none; cursor: pointer; font-weight: 600; font-size: .88rem; transition: var(--transition); }
+    .t5-btn:hover { transform: translateY(-1px); }
+    .t5-start { background: #10B981; color: #fff; }
+    .t5-stop  { background: #EF4444; color: #fff; }
+    .t5-reset { background: #F59E0B; color: #fff; }
+
+    /* Task 6 */
+    .t6-demo-box {
+      padding: 22px; border-radius: 14px; background: #F8FAFC;
+      border: 2px solid var(--border); transition: all .4s ease;
+      font-size: .95rem; color: var(--dark); margin-bottom: 18px;
+      text-align: center;
+    }
+    .t6-demo-box.highlighted {
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      color: #fff; border-color: #4F46E5;
+      transform: scale(1.02);
+      box-shadow: 0 8px 30px rgba(108,99,255,.4);
+    }
+    .t6-demo-box.success-box { background: #D1FAE5; color: #065F46; border-color: #10B981; }
+    .t6-demo-box.danger-box  { background: #FEE2E2; color: #991B1B; border-color: #EF4444; }
+    .t6-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .t6-btn { padding: 10px 20px; border-radius: 50px; border: none; cursor: pointer; font-weight: 600; font-size: .88rem; transition: var(--transition); }
+    .t6-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+    .t6-highlight-btn { background: linear-gradient(135deg, #6C63FF, #4F46E5); color: #fff; }
+    .t6-success-btn   { background: #10B981; color: #fff; }
+    .t6-danger-btn    { background: #EF4444; color: #fff; }
+    .t6-reset-btn     { background: #64748B; color: #fff; }
+    .t6-class-display { margin-top: 14px; padding: 10px 16px; background: #F1F5F9; border-radius: 8px; font-size: .82rem; font-family: monospace; color: #475569; }
+
+    /* Dark theme patches */
+    body.dark-theme .task-card { background: #1E293B; border-color: #334155; }
+    body.dark-theme .task-body { background: #1E293B; }
+    body.dark-theme .t3-item, body.dark-theme .t4-menu-item, body.dark-theme .t6-demo-box,
+    body.dark-theme .form-field input, body.dark-theme .t3-input, body.dark-theme .t6-class-display {
+      background: #0F172A; border-color: #334155; color: #F1F5F9;
+    }
+    body.dark-theme #t4-panel { background: #0F172A; border-color: #334155; }
+    body.dark-theme .t5-display { background: linear-gradient(135deg, #020617, #0F172A); }
+    body.dark-theme #t1-text { color: #F1F5F9; }
+    body.dark-theme .form-field label { color: #CBD5E1; }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">💼</div>
+        Жұмыс<span>Тап</span>
+      </a>
+
+      <nav id="main-nav">
+        <a href="index.html">Басты бет</a>
+        <a href="about.html">Біз туралы</a>
+        <a href="services.html">Вакансиялар</a>
+        <a href="blog.html">Блог</a>
+        <a href="contact.html">Байланыс</a>
+        <a href="interactive.html" class="active">Практикум</a>
+        <a href="register.html" class="nav-cta">Тіркелу</a>
+      </nav>
+
+      <button class="theme-toggle" id="theme-toggle" aria-label="Тема ауыстыру">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Мәзір" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="lab-hero">
+      <div class="lab-hero-content">
+        <h1>Практикалық жұмыс <span>#2</span></h1>
+        <p>JavaScript көмегімен интерактивті элементтер — 6 тапсырма</p>
+      </div>
+    </section>
+
+    <div class="tasks-wrapper">
+
+      <!-- ===== ТАПСЫРМА 1: Батырма арқылы әрекет ===== -->
+      <div class="task-card" id="task1">
+        <div class="task-header">
+          <div class="task-num">1</div>
+          <div>
+            <h2>Батырма арқылы әрекет</h2>
+            <p>Оқиғалармен жұмыс — мәтін / түс / жаңа элемент</p>
+          </div>
+        </div>
+        <div class="task-body">
+          <p id="t1-text">👋 Бетті оқуды жалғастыру үшін «Көбірек оқу» батырмасын басыңыз!</p>
+          <div class="demo-btn-row">
+            <button class="demo-btn btn-change-text" id="btn-read-more">📖 Көбірек оқу</button>
+            <button class="demo-btn btn-change-color" id="btn-change-bg">🎨 Фон ауыстыру</button>
+            <button class="demo-btn btn-add-elem" id="btn-add-chip">➕ Жаңа элемент</button>
+          </div>
+          <div id="t1-new-elements"></div>
+        </div>
+      </div>
+
+      <!-- ===== ТАПСЫРМА 2: Формамен жұмыс ===== -->
+      <div class="task-card" id="task2">
+        <div class="task-header">
+          <div class="task-num">2</div>
+          <div>
+            <h2>Формамен жұмыс</h2>
+            <p>Пайдаланушы деректерін өңдеу және тексеру</p>
+          </div>
+        </div>
+        <div class="task-body">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="t2-name">Атыңыз</label>
+              <input type="text" id="t2-name" placeholder="Мысалы: Алия" />
+              <span class="error-msg" id="t2-name-err">Атыңызды енгізіңіз!</span>
+            </div>
+            <div class="form-field">
+              <label for="t2-email">Email</label>
+              <input type="email" id="t2-email" placeholder="ali@example.com" />
+              <span class="error-msg" id="t2-email-err">Дұрыс email енгізіңіз!</span>
+            </div>
+          </div>
+          <button class="t2-submit" id="t2-submit-btn">✅ Деректерді тексеру</button>
+          <div id="t2-output"></div>
+        </div>
+      </div>
+
+      <!-- ===== ТАПСЫРМА 3: DOM элементтерін динамикалық өзгерту ===== -->
+      <div class="task-card" id="task3">
+        <div class="task-header">
+          <div class="task-num">3</div>
+          <div>
+            <h2>DOM элементтерін өзгерту</h2>
+            <p>JavaScript арқылы элементтерді қосу және жою</p>
+          </div>
+        </div>
+        <div class="task-body">
+          <div class="t3-controls">
+            <input type="text" class="t3-input" id="t3-input" placeholder="Жаңа жұмыс атауын енгізіңіз..." />
+            <button class="demo-btn btn-add-elem" id="t3-add-btn">➕ Қосу</button>
+          </div>
+          <ul id="t3-list">
+            <li class="t3-item">
+              <span>🏦 Senior Frontend Developer — Kaspi Bank</span>
+              <button class="t3-del" data-action="delete">✕</button>
+            </li>
+            <li class="t3-item">
+              <span>📱 Product Manager — Kolesa Group</span>
+              <button class="t3-del" data-action="delete">✕</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== ТАПСЫРМА 4: Көріну/жасыру ===== -->
+      <div class="task-card" id="task4">
+        <div class="task-header">
+          <div class="task-num">4</div>
+          <div>
+            <h2>Көріну / Жасыру</h2>
+            <p>UI интерактивтілік — мәзір ашылу</p>
+          </div>
+        </div>
+        <div class="task-body">
+          <button class="t4-toggle-btn" id="t4-toggle-btn">
+            <span>📋 Вакансия санаттары</span>
+            <span class="icon">▼</span>
+          </button>
+          <div id="t4-panel">
+            <div class="t4-menu-items">
+              <div class="t4-menu-item">💻 IT &amp; Бағдарламалау — 3,240 вакансия</div>
+              <div class="t4-menu-item">📊 Маркетинг &amp; SMM — 1,890 вакансия</div>
+              <div class="t4-menu-item">💰 Қаржы &amp; Банк — 2,100 вакансия</div>
+              <div class="t4-menu-item">🎨 Дизайн &amp; Шығармашылық — 980 вакансия</div>
+              <div class="t4-menu-item">⚕️ Медицина &amp; Денсаулық — 1,450 вакансия</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ТАПСЫРМА 5: Уақыт / setInterval ===== -->
+      <div class="task-card" id="task5">
+        <div class="task-header">
+          <div class="task-num">5</div>
+          <div>
+            <h2>Уақыт және автоматты өзгеріс</h2>
+            <p>setTimeout / setInterval — санауыш (counter)</p>
+          </div>
+        </div>
+        <div class="task-body">
+          <div class="t5-display">
+            <div class="t5-counter" id="t5-counter">00</div>
+            <div class="t5-label">секунд өтті</div>
+            <div class="t5-time" id="t5-clock">⏰ --:--:--</div>
+          </div>
+          <div class="t5-controls">
+            <button class="t5-btn t5-start" id="t5-start">▶ Бастау</button>
+            <button class="t5-btn t5-stop"  id="t5-stop">⏸ Тоқтату</button>
+            <button class="t5-btn t5-reset" id="t5-reset">↺ Қалпына келтіру</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ТАПСЫРМА 6: Стильді өзгерту / classList ===== -->
+      <div class="task-card" id="task6">
+        <div class="task-header">
+          <div class="task-num">6</div>
+          <div>
+            <h2>Стильді өзгерту</h2>
+            <p>classList.add / remove / toggle арқылы класс басқару</p>
+          </div>
+        </div>
+        <div class="task-body">
+          <div id="t6-box" class="t6-demo-box">
+            🎨 Мен — стиль өзгеруін күтіп тұрмын. Батырмаларды басып көріңіз!
+          </div>
+          <div class="t6-buttons">
+            <button class="t6-btn t6-highlight-btn" id="t6-highlight">🟣 Highlight</button>
+            <button class="t6-btn t6-success-btn"   id="t6-success">🟢 Сәтті</button>
+            <button class="t6-btn t6-danger-btn"    id="t6-danger">🔴 Қате</button>
+            <button class="t6-btn t6-reset-btn"     id="t6-reset">⬜ Тазалау</button>
+          </div>
+          <div class="t6-class-display" id="t6-class-output">
+            Ағымдағы класстар: <strong id="t6-classes">t6-demo-box</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-bottom" style="justify-content:center; padding: 24px 0;">
+        <span>© 2025 ЖұмысТап — Практикалық жұмыс №2</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/interactive.js"></script>
+</body>
+
+</html>

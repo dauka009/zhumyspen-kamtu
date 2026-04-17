@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="kk">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кіру — ЖұмысТап</title>
+  <meta name="description" content="ЖұмысТап платформасына кіру — Email және құпиясөзіңізді енгізіңіз." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 80px 24px;
+      position: relative; overflow: hidden;
+    }
+    .auth-page::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(108,99,255,.18) 0%, transparent 70%);
+    }
+    .auth-card {
+      position: relative;
+      background: #fff; border-radius: 24px;
+      padding: 44px 40px; width: 100%; max-width: 440px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.35);
+    }
+    .auth-logo { text-align: center; margin-bottom: 8px; }
+    .auth-logo-icon {
+      width: 60px; height: 60px; margin: 0 auto 12px;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      border-radius: 16px; display: grid; place-items: center;
+      font-size: 1.8rem; box-shadow: 0 8px 24px rgba(108,99,255,.4);
+    }
+    .auth-title { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: #0F172A; text-align: center; margin-bottom: 6px; }
+    .auth-sub { font-size: .9rem; color: #64748B; text-align: center; margin-bottom: 30px; }
+
+    .auth-form { display: flex; flex-direction: column; gap: 18px; }
+    .auth-field { display: flex; flex-direction: column; gap: 6px; }
+    .auth-field label { font-size: .85rem; font-weight: 600; color: #374151; }
+    .auth-input {
+      padding: 13px 16px; border-radius: 12px; border: 1.5px solid #E2E8F0;
+      font-size: .95rem; transition: var(--transition); background: #F8FAFC; color: #0F172A;
+    }
+    .auth-input:focus { border-color: #6C63FF; background: #fff; box-shadow: 0 0 0 3px rgba(108,99,255,.12); outline: none; }
+
+    .field-error-msg { font-size: .78rem; font-weight: 600; color: #EF4444; display: none; padding: 4px 0; }
+    .field-error-msg.show { display: block; }
+
+    .pass-wrapper { position: relative; }
+    .pass-wrapper .auth-input { width: 100%; padding-right: 46px; }
+    .pass-eye { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 4px; color: #64748B; }
+
+    .auth-submit {
+      padding: 14px; border-radius: 50px; border: none; cursor: pointer;
+      font-family: var(--font-heading); font-weight: 700; font-size: 1rem;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5); color: #fff;
+      transition: var(--transition); margin-top: 6px;
+    }
+    .auth-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108,99,255,.45); }
+
+    .auth-alert { padding: 14px 18px; border-radius: 12px; font-size: .9rem; font-weight: 500; display: none; margin-top: 4px; }
+    .auth-alert.success { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; display: flex; align-items: center; gap: 10px; }
+    .auth-alert.error   { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; display: flex; align-items: center; gap: 10px; }
+
+    /* Welcome panel (task 9) */
+    #login-welcome {
+      display: none; text-align: center;
+      background: linear-gradient(135deg, #D1FAE5, #A7F3D0); border-radius: 16px; padding: 28px 20px;
+      margin-top: 10px;
+    }
+    #login-welcome .welcome-emoji { font-size: 3rem; margin-bottom: 12px; }
+    #login-welcome h2 { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: #065F46; margin-bottom: 6px; }
+    #login-welcome p { font-size: .9rem; color: #047857; }
+    .logout-btn {
+      margin-top: 18px; padding: 11px 28px; border-radius: 50px; border: none; cursor: pointer;
+      background: #EF4444; color: #fff; font-weight: 700; font-size: .9rem; transition: var(--transition);
+    }
+    .logout-btn:hover { background: #DC2626; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(239,68,68,.4); }
+
+    .auth-footer { text-align: center; margin-top: 20px; font-size: .88rem; color: #64748B; }
+    .auth-footer a { color: #6C63FF; font-weight: 600; }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    body.dark-theme .auth-card { background: #1E293B; }
+    body.dark-theme .auth-title { color: #F1F5F9; }
+    body.dark-theme .auth-field label { color: #CBD5E1; }
+    body.dark-theme .auth-input { background: #0F172A; border-color: #334155; color: #F1F5F9; }
+    body.dark-theme .auth-input:focus { background: #1E293B; border-color: #6C63FF; }
+    body.dark-theme .auth-footer { color: #94A3B8; }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER (minimal) -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">💼</div>
+        Жұмыс<span>Тап</span>
+      </a>
+      <nav id="main-nav">
+        <a href="index.html">Басты бет</a>
+        <a href="services.html">Вакансиялар</a>
+        <a href="blog.html">Блог</a>
+        <a href="contact.html">Байланыс</a>
+        <a href="login.html" class="active" id="nav-auth-link">Кіру</a>
+        <a href="register.html" class="nav-cta">Тіркелу</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Тема ауыстыру">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Мәзір" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- TASKS 8 & 9: КІРУ ФОРМАСЫ + AUTH STATE -->
+  <div class="auth-page">
+    <div class="auth-card">
+
+      <!-- LOGIN FORM (Tasks 8 & 9) -->
+      <div id="login-form-section">
+        <div class="auth-logo">
+          <div class="auth-logo-icon">🔑</div>
+        </div>
+        <h1 class="auth-title">Жүйеге кіру</h1>
+        <p class="auth-sub">Email мен құпиясөзіңізді енгізіңіз</p>
+
+        <form class="auth-form" id="login-form" novalidate>
+
+          <!-- Email -->
+          <div class="auth-field">
+            <label for="login-email">Email мекенжайы</label>
+            <input type="email" id="login-email" class="auth-input" placeholder="ali@example.com" autocomplete="email" />
+            <span class="field-error-msg" id="login-email-err">Email енгізіңіз!</span>
+          </div>
+
+          <!-- Пароль -->
+          <div class="auth-field">
+            <label for="login-pass">Құпиясөз</label>
+            <div class="pass-wrapper">
+              <input type="password" id="login-pass" class="auth-input" placeholder="Құпиясөзіңіз" autocomplete="current-password" />
+              <button type="button" class="pass-eye" id="login-pass-eye" aria-label="Құпиясөзді көрсету">👁</button>
+            </div>
+            <span class="field-error-msg" id="login-pass-err">Құпиясөзді енгізіңіз!</span>
+          </div>
+
+          <div class="auth-alert" id="login-alert"></div>
+
+          <button type="submit" class="auth-submit" id="login-submit-btn">🔓 Кіру</button>
+        </form>
+
+        <div class="auth-footer">
+          Аккаунтыңыз жоқ па? <a href="register.html">Тіркелу →</a>
+        </div>
+      </div>
+
+      <!-- WELCOME PANEL — Task 9: Auth state (logged-in view) -->
+      <div id="login-welcome">
+        <div class="welcome-emoji">🎉</div>
+        <h2 id="welcome-name">Сәлем, Пайдаланушы!</h2>
+        <p id="welcome-email">Жүйеге сәтті кірдіңіз</p>
+        <button class="logout-btn" id="logout-btn">🚪 Шығу (Logout)</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+
+</html>

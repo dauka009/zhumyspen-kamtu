@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вакансиялар — ЖұмысТап</title>
+  <meta name="description" content="ЖұмысТап-тың барлық вакансиялары. IT, Маркетинг, Қаржы, Дизайн салалары бойынша жұмыс іздеңіз." />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Тапсырма 6: Фильтр батырмалары (classList) ── */
+    .filter-bar {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 32px; padding: 6px 0;
+    }
+    .filter-btn {
+      padding: 9px 20px; border-radius: 50px;
+      border: 1.5px solid var(--border-color, #E2E8F0);
+      background: var(--bg-alt, #fff); color: var(--text-muted, #64748B);
+      font-size: .88rem; font-weight: 600; cursor: pointer;
+      transition: var(--transition); font-family: inherit;
+    }
+    .filter-btn:hover { border-color: #6C63FF; color: #6C63FF; }
+    /* Тапсырма 6: active class қосылғанда стиль өзгереді */
+    .filter-btn.filter-active {
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      border-color: #4F46E5; color: #fff;
+      box-shadow: 0 4px 14px rgba(108,99,255,.35);
+    }
+
+    /* ── Вакансия карточкалары ── */
+    .jobs-grid { display: flex; flex-direction: column; gap: 14px; }
+    .vac-card {
+      background: var(--bg-alt, #fff);
+      border: 1px solid var(--border-color, #E2E8F0);
+      border-radius: 16px; padding: 22px 24px;
+      display: flex; align-items: flex-start; gap: 18px;
+      transition: var(--transition); position: relative;
+      overflow: hidden;
+    }
+    .vac-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; background: linear-gradient(180deg, #6C63FF, #A78BFA);
+      transform: scaleY(0); transition: var(--transition); transform-origin: top;
+    }
+    .vac-card:hover { transform: translateX(4px); box-shadow: 0 8px 32px rgba(108,99,255,.12); border-color: rgba(108,99,255,.3); }
+    .vac-card:hover::before { transform: scaleY(1); }
+    .vac-logo {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: var(--bg, #F1F5F9); display: grid; place-items: center;
+      font-size: 1.7rem; flex-shrink: 0;
+    }
+    .vac-body { flex: 1; min-width: 0; }
+    .vac-title { font-weight: 700; font-size: 1.05rem; color: var(--text, #0F172A); margin-bottom: 4px; }
+    .vac-company { font-size: .88rem; color: var(--text-muted, #64748B); margin-bottom: 10px; }
+    .vac-tags { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .vac-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex-shrink: 0; }
+    .vac-salary { font-family: var(--font-heading); font-weight: 800; color: #10B981; font-size: .95rem; white-space: nowrap; }
+    .vac-deadline { font-size: .78rem; color: var(--text-muted, #64748B); }
+
+    /* ── Тапсырма 1: Өтінім беру батырмасы ── */
+    .apply-btn {
+      padding: 9px 20px; border-radius: 50px; border: none; cursor: pointer;
+      font-weight: 700; font-size: .85rem; font-family: inherit;
+      background: linear-gradient(135deg, #6C63FF, #4F46E5);
+      color: #fff; transition: all .3s ease;
+      white-space: nowrap;
+    }
+    .apply-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(108,99,255,.45); }
+    /* Applied state — classList арқылы */
+    .apply-btn.applied {
+      background: linear-gradient(135deg, #10B981, #059669);
+      box-shadow: 0 4px 14px rgba(16,185,129,.35);
+      transform: none;
+    }
+    .save-btn {
+      background: none; border: 1.5px solid var(--border-color, #E2E8F0);
+      border-radius: 50%; width: 36px; height: 36px; cursor: pointer;
+      display: grid; place-items: center; font-size: 1.1rem; transition: var(--transition);
+      flex-shrink: 0; color: var(--text-muted, #64748B);
+    }
+    .save-btn:hover { border-color: #EF4444; color: #EF4444; background: #FEE2E2; }
+    .save-btn.saved { border-color: #EF4444; color: #EF4444; background: #FEE2E2; }
+
+    /* ── Тапсырма 3: Сақталған вакансиялар панелі ── */
+    .saved-section {
+      background: #fff; border-radius: 18px; border: 1px solid var(--border-color, #E2E8F0);
+      padding: 24px; margin-top: 40px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.06);
+    }
+    .saved-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .saved-header h3 { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: var(--text, #0F172A); }
+    .saved-count {
+      padding: 4px 12px; background: #EEF2FF; color: #6C63FF;
+      border-radius: 50px; font-size: .8rem; font-weight: 700;
+    }
+    #saved-list { display: flex; flex-direction: column; gap: 10px; }
+    .saved-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: var(--bg, #F8FAFC);
+      border-radius: 12px; border: 1px solid var(--border-color, #E2E8F0);
+      animation: slideDown .3s ease;
+    }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .saved-item-info { font-size: .9rem; font-weight: 600; color: var(--text, #0F172A); }
+    .saved-item-sub  { font-size: .78rem; color: var(--text-muted, #64748B); margin-top: 2px; }
+    .saved-remove {
+      background: none; border: none; cursor: pointer; color: #EF4444;
+      font-size: 1rem; padding: 6px; border-radius: 8px; transition: var(--transition);
+    }
+    .saved-remove:hover { background: #FEE2E2; }
+    .saved-empty { text-align: center; color: var(--text-muted, #64748B); font-size: .9rem; padding: 20px; }
+
+    /* ── Жарнама / Enbek.kz логикасымен ұқсас Quick Apply form ── */
+    .quick-apply-banner {
+      background: linear-gradient(135deg, #0F172A, #1E1B4B);
+      border-radius: 18px; padding: 28px 32px;
+      display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+    .quick-apply-banner .qab-text { flex: 1; min-width: 200px; }
+    .quick-apply-banner h3 { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .quick-apply-banner p { font-size: .88rem; color: rgba(255,255,255,.6); }
+    .qab-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(108,99,255,.25); border: 1px solid rgba(108,99,255,.4); border-radius: 50px; color: #A5B4FC; font-size: .78rem; font-weight: 600; margin-bottom: 8px; }
+    .qab-actions { display: flex; gap: 10px; align-items: center; }
+    .qab-btn-primary { padding: 11px 24px; background: linear-gradient(135deg, #6C63FF, #4F46E5); color: #fff; border: none; border-radius: 50px; font-weight: 700; font-size: .88rem; cursor: pointer; transition: var(--transition); }
+    .qab-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,99,255,.5); }
+    .qab-btn-outline { padding: 11px 24px; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.25); border-radius: 50px; font-weight: 600; font-size: .88rem; cursor: pointer; transition: var(--transition); }
+    .qab-btn-outline:hover { border-color: #fff; background: rgba(255,255,255,.08); }
+
+    /* Toast notification */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+      background: #0F172A; color: #fff; padding: 14px 22px; border-radius: 14px;
+      font-size: .9rem; font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,.3);
+      transform: translateY(80px); opacity: 0; transition: all .3s ease;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.toast-success { border-left: 4px solid #10B981; }
+    .toast.toast-info    { border-left: 4px solid #6C63FF; }
+
+    body.dark-theme .vac-card,
+    body.dark-theme .saved-section,
+    body.dark-theme .saved-item { background: #1E293B; border-color: #334155; }
+    body.dark-theme .filter-btn { background: #1E293B; border-color: #334155; color: #94A3B8; }
+    body.dark-theme .filter-btn:hover { border-color: #6C63FF; color: #A5B4FC; }
+    body.dark-theme .vac-title, body.dark-theme .saved-header h3 { color: #F1F5F9; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">💼</div>
+        Жұмыс<span>Тап</span>
+      </a>
+      <nav id="main-nav">
+        <a href="index.html">Басты бет</a>
+        <a href="about.html">Біз туралы</a>
+        <div class="dropdown">
+          <a href="services.html" class="dropdown-toggle active">Вакансиялар</a>
+          <div class="dropdown-menu">
+            <a href="services.html">Барлық вакансиялар</a>
+            <a href="#it">IT &amp; Технология</a>
+            <a href="#marketing">Маркетинг</a>
+            <a href="#finance">Қаржы</a>
+            <a href="#design">Дизайн</a>
+          </div>
+        </div>
+        <a href="blog.html">Блог</a>
+        <a href="contact.html">Байланыс</a>
+        <a href="login.html" id="nav-auth-link">Кіру</a>
+        <a href="register.html" class="nav-cta">Тіркелу</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Тема ауыстыру">🌙</button>
+      <button class="hamburger" id="hamburger" aria-label="Мәзір" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <div class="container page-hero-content">
+        <h1>Вакансиялар</h1>
+        <p>12,000+ белсенді вакансия — арман жұмысыңды табу жақын</p>
+        <div class="breadcrumb">
+          <a href="index.html">Басты бет</a> / <span>Вакансиялар</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+
+        <!-- Quick Apply Banner -->
+        <div class="quick-apply-banner">
+          <div class="qab-text">
+            <div class="qab-badge"><span>🔥</span> Ыстық ұсыныс</div>
+            <h3>CV-іңізді бір рет жүктеп — барлық вакансияларға жылдам өтінім беріңіз</h3>
+            <p>enbek.kz тәрізді жылдам өтінім жүйесі — тек тіркелген пайдаланушыларға</p>
+          </div>
+          <div class="qab-actions">
+            <button class="qab-btn-primary" onclick="window.location.href='register.html'">🚀 Тіркелу</button>
+            <button class="qab-btn-outline" onclick="window.location.href='login.html'">Кіру</button>
+          </div>
+        </div>
+
+        <!-- Тапсырма 6: Фильтр батырмалары (classList.add/remove 'filter-active') -->
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-btn filter-active" data-filter="all">🔍 Барлығы</button>
+          <button class="filter-btn" data-filter="it" id="it">💻 IT &amp; Tech</button>
+          <button class="filter-btn" data-filter="marketing" id="marketing">📊 Маркетинг</button>
+          <button class="filter-btn" data-filter="finance" id="finance">💰 Қаржы</button>
+          <button class="filter-btn" data-filter="design" id="design">🎨 Дизайн</button>
+          <button class="filter-btn" data-filter="remote">🌐 Қашықтан</button>
+          <button class="filter-btn" data-filter="new">✨ Жаңа</button>
+        </div>
+
+        <!-- Тапсырмалар 1 & 3: Вакансия карточкалары (Өтінім беру + Сақтау) -->
+        <div class="jobs-grid" id="jobs-grid">
+
+          <article class="vac-card" data-category="it" data-new="true">
+            <div class="vac-logo">🏦</div>
+            <div class="vac-body">
+              <div class="vac-title">Senior Frontend Developer</div>
+              <div class="vac-company">Kaspi Bank • Алматы</div>
+              <div class="vac-tags">
+                <span class="tag tag-green">Жаңа</span>
+                <span class="tag tag-blue">React</span>
+                <span class="tag tag-purple">TypeScript</span>
+                <span class="tag tag-blue">Толық күн</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">1 200 000 ₸/ай</div>
+              <div class="vac-deadline">📅 30 сәуір дейін</div>
+              <!-- Тапсырма 1: Өтінім беру батырмасы -->
+              <button class="apply-btn" data-job="Kaspi Bank — Senior Frontend Developer">Öтінім беру</button>
+            </div>
+            <!-- Тапсырма 3: Сақтау батырмасы -->
+            <button class="save-btn" data-job="Senior Frontend Developer" data-company="Kaspi Bank" aria-label="Сақтау">🤍</button>
+          </article>
+
+          <article class="vac-card" data-category="marketing" data-remote="true">
+            <div class="vac-logo">📱</div>
+            <div class="vac-body">
+              <div class="vac-title">Product Manager</div>
+              <div class="vac-company">Kolesa Group • Алматы / Қашықтан</div>
+              <div class="vac-tags">
+                <span class="tag tag-purple">Гибридті</span>
+                <span class="tag tag-orange">Маңызды</span>
+                <span class="tag tag-blue">Толық күн</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">900 000 ₸/ай</div>
+              <div class="vac-deadline">📅 5 мамыр дейін</div>
+              <button class="apply-btn" data-job="Kolesa Group — Product Manager">Өтінім беру</button>
+            </div>
+            <button class="save-btn" data-job="Product Manager" data-company="Kolesa Group" aria-label="Сақтау">🤍</button>
+          </article>
+
+          <article class="vac-card" data-category="design">
+            <div class="vac-logo">🛒</div>
+            <div class="vac-body">
+              <div class="vac-title">UX/UI Designer</div>
+              <div class="vac-company">Magnum Cash &amp; Carry • Астана</div>
+              <div class="vac-tags">
+                <span class="tag tag-orange">Тез қажет</span>
+                <span class="tag tag-blue">Figma</span>
+                <span class="tag tag-green">Жартылай күн</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">650 000 ₸/ай</div>
+              <div class="vac-deadline">📅 15 мамыр дейін</div>
+              <button class="apply-btn" data-job="Magnum — UX/UI Designer">Өтінім беру</button>
+            </div>
+            <button class="save-btn" data-job="UX/UI Designer" data-company="Magnum" aria-label="Сақтау">🤍</button>
+          </article>
+
+          <article class="vac-card" data-category="it" data-remote="true" data-new="true">
+            <div class="vac-logo">✈️</div>
+            <div class="vac-body">
+              <div class="vac-title">Data Analyst</div>
+              <div class="vac-company">Air Astana • Алматы</div>
+              <div class="vac-tags">
+                <span class="tag tag-green">Жаңа</span>
+                <span class="tag tag-blue">Python</span>
+                <span class="tag tag-blue">SQL</span>
+                <span class="tag tag-purple">Қашықтан</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">850 000 ₸/ай</div>
+              <div class="vac-deadline">📅 20 мамыр дейін</div>
+              <button class="apply-btn" data-job="Air Astana — Data Analyst">Өтінім беру</button>
+            </div>
+            <button class="save-btn" data-job="Data Analyst" data-company="Air Astana" aria-label="Сақтау">🤍</button>
+          </article>
+
+          <article class="vac-card" data-category="finance">
+            <div class="vac-logo">🏛️</div>
+            <div class="vac-body">
+              <div class="vac-title">Қаржы Аналитигі</div>
+              <div class="vac-company">Halyk Bank • Алматы</div>
+              <div class="vac-tags">
+                <span class="tag tag-green">Excel</span>
+                <span class="tag tag-blue">Power BI</span>
+                <span class="tag tag-orange">Толық күн</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">750 000 ₸/ай</div>
+              <div class="vac-deadline">📅 25 мамыр дейін</div>
+              <button class="apply-btn" data-job="Halyk Bank — Қаржы Аналитигі">Өтінім беру</button>
+            </div>
+            <button class="save-btn" data-job="Қаржы Аналитигі" data-company="Halyk Bank" aria-label="Сақтау">🤍</button>
+          </article>
+
+          <article class="vac-card" data-category="it" data-remote="true" data-new="true">
+            <div class="vac-logo">🌐</div>
+            <div class="vac-body">
+              <div class="vac-title">Backend Developer (Node.js)</div>
+              <div class="vac-company">Choco Family • Қашықтан</div>
+              <div class="vac-tags">
+                <span class="tag tag-green">Жаңа</span>
+                <span class="tag tag-purple">Node.js</span>
+                <span class="tag tag-blue">PostgreSQL</span>
+                <span class="tag tag-green">Remote</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">1 000 000 ₸/ай</div>
+              <div class="vac-deadline">📅 1 маусым дейін</div>
+              <button class="apply-btn" data-job="Choco — Backend Developer">Өтінім беру</button>
+            </div>
+            <button class="save-btn" data-job="Backend Developer" data-company="Choco Family" aria-label="Сақтау">🤍</button>
+          </article>
+
+          <article class="vac-card" data-category="marketing" data-new="true">
+            <div class="vac-logo">📣</div>
+            <div class="vac-body">
+              <div class="vac-title">SMM Менеджер</div>
+              <div class="vac-company">Beeline Kazakhstan • Алматы</div>
+              <div class="vac-tags">
+                <span class="tag tag-green">Жаңа</span>
+                <span class="tag tag-blue">Instagram</span>
+                <span class="tag tag-purple">TikTok</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">450 000 ₸/ай</div>
+              <div class="vac-deadline">📅 10 мамыр дейін</div>
+              <button class="apply-btn" data-job="Beeline — SMM Менеджер">Өтінім беру</button>
+            </div>
+            <button class="save-btn" data-job="SMM Менеджер" data-company="Beeline" aria-label="Сақтау">🤍</button>
+          </article>
+
+          <article class="vac-card" data-category="design" data-remote="true">
+            <div class="vac-logo">🎨</div>
+            <div class="vac-body">
+              <div class="vac-title">Graphic Designer</div>
+              <div class="vac-company">Freedom Finance • Қашықтан</div>
+              <div class="vac-tags">
+                <span class="tag tag-purple">Illustrator</span>
+                <span class="tag tag-blue">Photoshop</span>
+                <span class="tag tag-green">Remote</span>
+              </div>
+            </div>
+            <div class="vac-right">
+              <div class="vac-salary">500 000 ₸/ай</div>
+              <div class="vac-deadline">📅 7 мамыр дейін</div>
+              <button class="apply-btn" data-job="Freedom — Graphic Designer">Өтінім беру</button>
+            </div>
+            <button class="save-btn" data-job="Graphic Designer" data-company="Freedom Finance" aria-label="Сақтау">🤍</button>
+          </article>
+
+        </div>
+
+        <!-- Тапсырма 3: Сақталған вакансиялар тізімі (DOM қосу/жою) -->
+        <div class="saved-section" id="saved-section">
+          <div class="saved-header">
+            <h3>❤️ Сақталған вакансиялар</h3>
+            <span class="saved-count" id="saved-count">0</span>
+          </div>
+          <div id="saved-list">
+            <div class="saved-empty" id="saved-empty">
+              🔖 Вакансияларды сақтау үшін ♥ белгісін басыңыз
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">💼</div>
+            Жұмыс<span>Тап</span>
+          </a>
+          <p>Қазақстандағы ең ірі жұмыс табу платформасы.</p>
+          <div class="social-links">
+            <a href="#" class="social-link">📷</a>
+            <a href="#" class="social-link">✈️</a>
+            <a href="#" class="social-link">💼</a>
+            <a href="#" class="social-link">👤</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Платформа</h4>
+          <ul>
+            <li><a href="index.html">Басты бет</a></li>
+            <li><a href="services.html">Вакансиялар</a></li>
+            <li><a href="about.html">Біз туралы</a></li>
+            <li><a href="blog.html">Блог</a></li>
+            <li><a href="contact.html">Байланыс</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Аккаунт</h4>
+          <ul>
+            <li><a href="register.html">Тіркелу</a></li>
+            <li><a href="login.html">Кіру</a></li>
+            <li><a href="#">CV жасау</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Іздеушілерге</h4>
+          <ul>
+            <li><a href="services.html">Жұмыс іздеу</a></li>
+            <li><a href="blog.html">Кеңестер</a></li>
+            <li><a href="#">Мансап тесті</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 ЖұмысТап. Барлық құқықтар қорғалған.</span>
+        <div style="display:flex; gap:20px;">
+          <a href="#">Құпиялылық</a>
+          <a href="#">Шарттар</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/services.js"></script>
+</body>
+</html>
